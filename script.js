@@ -80,23 +80,33 @@ function открытьМодалку(показ) {
         rsvpGrid.appendChild(a);
     });
 
-    const maxBtn = document.createElement('a');
-    maxBtn.href = 'https://max' + '.ru';
-    maxBtn.target = '_blank';
-    maxBtn.rel = 'noopener';
-    maxBtn.className = 'btn btn-rsvp';
-    maxBtn.textContent = 'MAX';
-    maxBtn.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(текстОтметки);
-            const toast = document.getElementById('rsvpToast');
-            if (toast) {
-                toast.textContent = 'Текст отметки скопирован — вставьте в MAX ✓';
-                setTimeout(() => { toast.textContent = ''; }, 3500);
-            }
-        } catch {}
+    const максЛюди = организаторы.filter((о) => о.макс);
+    const списокМакс = максЛюди.length > 0 ? максЛюди : [{ макс: '' }];
+    списокМакс.forEach((орг) => {
+        const maxBtn = document.createElement('a');
+        const rawMax = String(орг.макс || '').trim();
+        if (rawMax.startsWith('http://') || rawMax.startsWith('https://')) {
+            maxBtn.href = rawMax;
+        } else {
+            const uMax = new URL('https://max' + '.ru');
+            if (rawMax) uMax.pathname = '/' + rawMax.replace(/^@/, '').replace(/^\//, '');
+            maxBtn.href = uMax.toString();
+        }
+        if (!isMobile) { maxBtn.target = '_blank'; maxBtn.rel = 'noopener'; }
+        maxBtn.className = 'btn btn-rsvp';
+        maxBtn.textContent = максЛюди.length > 1 && орг.имя ? `MAX (${орг.имя})` : 'MAX';
+        maxBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(текстОтметки);
+                const toast = document.getElementById('rsvpToast');
+                if (toast) {
+                    toast.textContent = 'Текст отметки скопирован — вставьте в MAX ✓';
+                    setTimeout(() => { toast.textContent = ''; }, 3500);
+                }
+            } catch {}
+        });
+        rsvpGrid.appendChild(maxBtn);
     });
-    rsvpGrid.appendChild(maxBtn);
 
     const первыйТел = организаторы.find((о) => о.телефон);
     if (первыйТел) {
