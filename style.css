@@ -35,7 +35,7 @@ html, body { max-width: 100%; overflow-x: hidden; background: #140c09; color: va
 
 .glass-card { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
 .panel-header { text-align: center; margin-bottom: 16px; border-bottom: 1px solid rgba(245, 193, 108, 0.2); padding-bottom: 12px; }
-.badge { display: inline-block; padding: 3px 11px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.74rem; color: var(--gold); margin-bottom: 6px; }
+.badge { display: inline-block; padding: 5px 14px; border: 1px solid rgba(245, 193, 108, 0.5); border-radius: 999px; font-size: clamp(0.84rem, 1.1vw, 0.94rem); font-weight: 600; letter-spacing: 0.02em; background: rgba(245, 193, 108, 0.1); color: var(--gold-bright); margin-bottom: 8px; }
 h1 {
     font-family: var(--font-serif); font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 700; line-height: 1.05; margin-bottom: 6px;
     background: linear-gradient(180deg, #fff6e5 10%, var(--gold) 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
