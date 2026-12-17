@@ -121,7 +121,17 @@ icsBookBtn.addEventListener('click', () => {
 
 const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
 const sTg = new URL('https://t.me'); sTg.pathname = '/share/url'; sTg.searchParams.set('url', window.location.href); sTg.searchParams.set('text', shareText);
-document.getElementById('shareTgBtn').href = sTg.toString();
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const shareTgBtn = document.getElementById('shareTgBtn');
+if (isMobile && shareTgBtn) {
+    shareTgBtn.removeAttribute('target');
+    const tgAppUrl = new URL('tg://msg_url');
+    tgAppUrl.searchParams.set('url', window.location.href);
+    tgAppUrl.searchParams.set('text', shareText);
+    shareTgBtn.href = tgAppUrl.toString();
+} else if (shareTgBtn) {
+    shareTgBtn.href = sTg.toString();
+}
 const sVk = new URL('https://vk.com'); sVk.pathname = '/share.php'; sVk.searchParams.set('url', window.location.href); sVk.searchParams.set('title', shareText);
 document.getElementById('shareVkBtn').href = sVk.toString();
 const sOk = new URL('https://ok.ru'); sOk.pathname = '/offer'; sOk.searchParams.set('url', window.location.href); sOk.searchParams.set('title', shareText);
