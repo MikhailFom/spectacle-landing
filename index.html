@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>">
+    <title>Спектакль «Отражение мечты» (0+) — Театральная группа «Тропинка»</title>
+    <meta name="description" content="Добрая новогодняя сказка о маленьком медвежонке и волшебном зеркале. Гастроли в январе по Томской области. Вход свободный (0+).">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Спектакль «Отражение мечты» (0+) — Театральная группа «Тропинка»">
+    <meta property="og:description" content="Добрая новогодняя сказка о маленьком медвежонке и волшебном зеркале. Вход свободный!">
+    <meta property="og:image" content="https://github.io/spectacle-landing/img/bear_wide.jpg">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bear-bg"></div>
+    <div class="vignette"></div>
+    <canvas id="dustCanvas"></canvas>
+
+    <div class="page">
+        <main class="container hero-stage">
+            <section class="glass-card main-panel">
+                <div class="panel-header">
+                    <span class="badge" id="uiBadge"></span>
+                    <h1 id="uiTitle"></h1>
+                    <p class="subtitle" id="uiSubtitle"></p>
+                </div>
+
+                <div class="schedule-block">
+                    <h2 id="uiScheduleHeading"></h2>
+                    <div class="schedule-list" id="scheduleList"></div>
+                </div>
+
+                <div class="share-bar">
+                    <span class="share-label">Поделиться афишей:</span>
+                    <div class="share-icons">
+                        <a href="#" class="share-icon-btn" id="shareTgBtn" target="_blank" rel="noopener" title="Поделиться в Telegram" aria-label="Telegram"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+                        <a href="#" class="share-icon-btn" id="shareVkBtn" target="_blank" rel="noopener" title="Поделиться ВКонтакте" aria-label="ВКонтакте"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.162 18.994c.609 0 .858-.406.851-.915-.031-1.917.714-2.949 2.059-1.604 1.488 1.488 1.796 2.519 3.603 2.519h3.2c.808 0 1.126-.26 1.126-.668 0-.863-1.421-2.386-2.625-3.504-1.686-1.565-1.765-1.602-.313-3.486 1.801-2.339 4.157-5.336 2.073-5.336h-3.981c-.772 0-.828.435-1.103 1.083-.995 2.347-2.886 5.387-3.604 4.922-.751-.485-.407-2.406-.35-5.261.015-.754.011-1.271-1.141-1.539-.629-.145-1.241-.205-1.809-.205-2.273 0-3.841.953-2.95 1.119 1.571.293 1.42 3.692 1.054 5.16-.638 2.556-3.036-2.024-4.035-4.305-.241-.548-.315-.974-1.175-.974h-3.255c-.492 0-.787.16-.787.516 0 .602 2.96 6.72 5.786 9.77 2.756 2.975 5.48 2.708 7.376 2.708z"/></svg></a>
+                        <a href="#" class="share-icon-btn" id="shareOkBtn" target="_blank" rel="noopener" title="Поделиться в Одноклассниках" aria-label="Одноклассники"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M14.505 17.44a11.599 11.599 0 0 0 3.6-1.49.985.985 0 0 0 .317-1.356.986.986 0 0 0-1.357-.317 9.634 9.634 0 0 1-10.13 0 .986.986 0 0 0-1.357.317.985.985 0 0 0 .317 1.356c1.123.694 2.346 1.198 3.6 1.49l-3.467 3.467a.985.985 0 0 0 0 1.394.982.982 0 0 0 1.394 0L12 18.885l3.58 3.416a.985.985 0 0 0 1.394-1.394l-2.469-3.467zM12 12.245a5.123 5.123 0 1 0 0-10.245 5.123 5.123 0 0 0 0 10.245zm0-8.275a3.152 3.152 0 1 1 0 6.305 3.152 3.152 0 0 1 0-6.305z"/></svg></a>
+                        <button type="button" class="share-icon-btn" id="shareCopyBtn" title="Скопировать ссылку (для MAX и чатов)" aria-label="Скопировать ссылку"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+                    </div>
+                    <div class="share-toast" id="shareToast"></div>
+                </div>
+
+                <footer class="panel-footer">
+                    Вход свободный (0+)<div class="footer-phones" id="footerPhones"></div>
+                </footer>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal" id="bookingModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <button class="modal-close" id="closeModalBtn" aria-label="Закрыть">&times;</button>
+            <h3 id="modalPlaceText">Дом культуры</h3>
+            <p class="modal-date" id="modalDateText">—</p>
+            <p class="modal-desc" id="modalAddrText">—</p>
+                        <div class="modal-actions">
+                <span class="rsvp-label">Отметиться, что придёте:</span>
+                <div class="rsvp-grid">
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-rsvp" id="tgBookBtn">Telegram</a>
+                    <a href="https://max.ru" target="_blank" rel="noopener" class="btn btn-rsvp" id="maxBookBtn">MAX</a>
+                    <a href="#" class="btn btn-rsvp" id="smsBookBtn">💬 СМС</a>
+                </div>
+                <div class="rsvp-toast" id="rsvpToast"></div>
+                <a href="#" target="_blank" rel="noopener" class="btn-sm btn-full" id="mapBookBtn">📍 Открыть в Яндекс Картах</a>
+                <button type="button" class="btn-ghost btn-full" id="icsBookBtn">📅 Добавить в календарь телефона</button>
+                <div class="call-list" id="callBookList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="НАСТРОЙКИ.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
