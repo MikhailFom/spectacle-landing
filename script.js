@@ -119,7 +119,7 @@ icsBookBtn.addEventListener('click', () => {
     link.download = 'spektakl.ics'; link.click();
 });
 
-const shareText = `Спектакль ${заголовки.название} (0+) — ${заголовки.плашка}. Вход свободный!`;
+const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
 const sTg = new URL('https://t.me'); sTg.pathname = '/share/url'; sTg.searchParams.set('url', window.location.href); sTg.searchParams.set('text', shareText);
 document.getElementById('shareTgBtn').href = sTg.toString();
 const sVk = new URL('https://vk.com'); sVk.pathname = '/share.php'; sVk.searchParams.set('url', window.location.href); sVk.searchParams.set('title', shareText);
@@ -129,7 +129,7 @@ document.getElementById('shareOkBtn').href = sOk.toString();
 
 document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(shareText + '\n' + window.location.href);
         const toast = document.getElementById('shareToast');
         toast.textContent = 'Ссылка скопирована — вставьте в MAX или чат ✓';
         setTimeout(() => { toast.textContent = ''; }, 3000);
