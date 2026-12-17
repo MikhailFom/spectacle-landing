@@ -95,7 +95,7 @@ function открытьМодалку(показ) {
         if (!isMobile) { maxBtn.target = '_blank'; maxBtn.rel = 'noopener'; }
         maxBtn.className = 'btn btn-rsvp';
         maxBtn.textContent = максЛюди.length > 1 && орг.имя ? `MAX (${орг.имя})` : 'MAX';
-        maxBtn.addEventListener('click', async () => {
+        maxBtn.addEventListener('click', async (e) => {
             try {
                 await navigator.clipboard.writeText(текстОтметки);
                 const toast = document.getElementById('rsvpToast');
@@ -104,6 +104,21 @@ function открытьМодалку(показ) {
                     setTimeout(() => { toast.textContent = ''; }, 3500);
                 }
             } catch {}
+            if (isMobile) {
+                e.preventDefault();
+                const webTarget = maxBtn.href;
+                const deepTarget = webTarget.replace(/^https?:\/\//, 'max://');
+                let appOpened = false;
+                const onHide = () => { if (document.hidden) appOpened = true; };
+                document.addEventListener('visibilitychange', onHide, { once: true });
+                window.location.href = deepTarget;
+                setTimeout(() => {
+                    document.removeEventListener('visibilitychange', onHide);
+                    if (!appOpened && !document.hidden) {
+                        window.location.href = webTarget;
+                    }
+                }, 1400);
+            }
         });
         rsvpGrid.appendChild(maxBtn);
     });
