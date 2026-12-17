@@ -58,7 +58,10 @@ let текстОтметки = '';
 
 function открытьМодалку(показ) {
     текущийПоказ = показ;
-    document.getElementById('modalPlaceText').textContent = показ.место_полно.replace(/Дом культуры/g, 'Дом\u00A0культуры');
+    document.getElementById('modalPlaceText').textContent = показ.место_полно
+        .replace(/Районный Дом культуры/g, 'Районный\u00A0Дом\u00A0культуры')
+        .replace(/Дом культуры/g, 'Дом\u00A0культуры')
+        .replace(/Моряковский Затон/g, 'Моряковский\u00A0Затон');
     document.getElementById('modalDateText').textContent = показ.дата_полно + ' • Вход свободный (0+)';
     document.getElementById('modalAddrText').textContent = 'Адрес: ' + показ.адрес;
     текстОтметки = `Здравствуйте! Планируем прийти на спектакль ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`;
