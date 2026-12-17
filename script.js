@@ -143,9 +143,10 @@ icsBookBtn.addEventListener('click', () => {
 
 // Кнопки репоста
 const ogUrlMeta = document.querySelector('meta[property="og:url"]');
-const publicUrl = window.location.protocol.startsWith('http')
-    ? window.location.href
+const basePublicUrl = window.location.protocol.startsWith('http')
+    ? window.location.href.split('?')[0]
     : (ogUrlMeta ? ogUrlMeta.content : window.location.href);
+const publicUrl = basePublicUrl + '?v=2027';
 
 const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
 const shareTitle = 'Спектакль ' + заголовки.название + ' (0+)';
