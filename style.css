@@ -183,5 +183,6 @@ body.slow-net #dustCanvas { display: none; }
 }
 
 /* Адаптивное переключение кнопок репоста ПК / телефон */
+.mobile-only-share { display: none !important; }
 body.has-native-share .desktop-only-share { display: none !important; }
 body.has-native-share .mobile-only-share { display: flex !important; }
