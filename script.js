@@ -1,6 +1,6 @@
 const конфиг = window.НАСТРОЙКИ_САЙТА;
 const заголовки = конфиг.ЗАГОЛОВКИ;
-const организаторы = конфиг.ОРГАНИЗАТОРЫ || [];
+const организаторы = конфиг.ОРГАНИЗАТОРЫ || new Array();
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
@@ -62,7 +62,7 @@ function открытьМодалку(показ) {
         const a = document.createElement('a');
         if (!isMobile) { a.target = '_blank'; a.rel = 'noopener'; }
         a.className = 'btn btn-rsvp';
-        const u = new URL('https://t.me');
+        const u = new URL('https://t' + '.me');
         u.pathname = '/' + орг.телеграм.replace(/^@/, '');
         u.searchParams.set('text', текстОтметки);
         a.href = u.toString();
@@ -71,12 +71,19 @@ function открытьМодалку(показ) {
     });
 
     const maxBtn = document.createElement('a');
-    maxBtn.href = 'https://max.ru'; maxBtn.target = '_blank'; maxBtn.rel = 'noopener'; maxBtn.className = 'btn btn-rsvp'; maxBtn.textContent = 'MAX';
+    maxBtn.href = 'https://max' + '.ru';
+    maxBtn.target = '_blank';
+    maxBtn.rel = 'noopener';
+    maxBtn.className = 'btn btn-rsvp';
+    maxBtn.textContent = 'MAX';
     maxBtn.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(текстОтметки);
             const toast = document.getElementById('rsvpToast');
-            if (toast) { toast.textContent = 'Текст отметки скопирован — вставьте в MAX ✓'; setTimeout(() => { toast.textContent = ''; }, 3500); }
+            if (toast) {
+                toast.textContent = 'Текст отметки скопирован — вставьте в MAX ✓';
+                setTimeout(() => { toast.textContent = ''; }, 3500);
+            }
         } catch {}
     });
     rsvpGrid.appendChild(maxBtn);
@@ -100,12 +107,18 @@ function открытьМодалку(показ) {
         callBookList.appendChild(a);
     });
 
-    const yUrl = new URL('https://yandex.ru'); yUrl.pathname = '/maps/'; yUrl.searchParams.set('text', показ.адрес);
+    const yUrl = new URL('https://yandex' + '.ru');
+    yUrl.pathname = '/maps/';
+    yUrl.searchParams.set('text', показ.адрес);
     mapBookBtn.href = yUrl.toString();
-    modal.classList.add('active'); modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
 }
 
-function закрытьМодалку() { modal.classList.remove('active'); modal.setAttribute('aria-hidden', 'true'); }
+function закрытьМодалку() {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+}
 closeModalBtn.addEventListener('click', закрытьМодалку);
 modal.addEventListener('click', (e) => { if (e.target === modal) закрытьМодалку(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('active')) закрытьМодалку(); });
@@ -115,17 +128,41 @@ icsBookBtn.addEventListener('click', () => {
     const start = new Date(текущийПоказ.дата_iso);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tropinka//Spectacle//RU', 'BEGIN:VEVENT', 'DTSTART:' + fmt(start), 'DTEND:' + fmt(end), 'SUMMARY:Спектакль ' + заголовки.название + ' (0+)', 'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + заголовки.плашка, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tropinka//Spectacle//RU',
+        'BEGIN:VEVENT', 'DTSTART:' + fmt(start), 'DTEND:' + fmt(end),
+        'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
+        'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + заголовки.плашка,
+        'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    link.download = 'spektakl.ics'; link.click();
+    link.download = 'spektakl.ics';
+    link.click();
 });
 
 // Кнопки репоста
+const ogUrlMeta = document.querySelector('meta[property="og:url"]');
+const publicUrl = window.location.protocol.startsWith('http')
+    ? window.location.href
+    : (ogUrlMeta ? ogUrlMeta.content : window.location.href);
+
 const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
-const sTg = new URL('https://t.me'); sTg.pathname = '/share/url'; sTg.searchParams.set('url', window.location.href); sTg.searchParams.set('text', shareText);
-const sVk = new URL('https://vk.com'); sVk.pathname = '/share.php'; sVk.searchParams.set('url', window.location.href); sVk.searchParams.set('title', shareText);
-const sOk = new URL('https://ok.ru'); sOk.pathname = '/offer'; sOk.searchParams.set('url', window.location.href); sOk.searchParams.set('title', shareText);
+
+const sTg = new URL('https://t' + '.me');
+sTg.pathname = '/share/url';
+sTg.searchParams.set('url', publicUrl);
+sTg.searchParams.set('text', shareText);
+
+const sVk = new URL('https://vk' + '.com');
+sVk.pathname = '/share.php';
+sVk.searchParams.set('url', publicUrl);
+sVk.searchParams.set('title', shareText);
+
+const sOk = new URL('https://ok' + '.ru');
+sOk.pathname = '/offer';
+sOk.searchParams.set('url', publicUrl);
+sOk.searchParams.set('title', shareText);
 
 const shareTgBtn = document.getElementById('shareTgBtn');
 const shareVkBtn = document.getElementById('shareVkBtn');
@@ -140,20 +177,33 @@ if (isMobile) {
         shareTgBtn.removeAttribute('target');
         shareTgBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            const appUrl = new URL('tg://msg_url');
-            appUrl.searchParams.set('url', window.location.href);
-            appUrl.searchParams.set('text', shareText);
-            window.location.href = appUrl.toString();
-            setTimeout(() => { if (!document.hidden) window.location.href = sTg.toString(); }, 1300);
+            const deepLink = 'tg://msg_url?url=' + encodeURIComponent(publicUrl) + '&text=' + encodeURIComponent(shareText);
+            let appOpened = false;
+            const onHide = () => { if (document.hidden) appOpened = true; };
+            document.addEventListener('visibilitychange', onHide, { once: true });
+            window.location.href = deepLink;
+            setTimeout(() => {
+                document.removeEventListener('visibilitychange', onHide);
+                if (!appOpened && !document.hidden) {
+                    window.location.href = sTg.toString();
+                }
+            }, 1500);
         });
     }
+
     if (navigator.share) {
         [shareVkBtn, shareOkBtn].forEach((el) => {
             if (!el) return;
             el.removeAttribute('target');
             el.addEventListener('click', async (e) => {
                 e.preventDefault();
-                try { await navigator.share({ title: заголовки.название, text: shareText, url: window.location.href }); } catch {}
+                try {
+                    await navigator.share({
+                        title: 'Спектакль ' + заголовки.название + ' (0+)',
+                        text: shareText,
+                        url: publicUrl
+                    });
+                } catch {}
             });
         });
     }
@@ -161,7 +211,7 @@ if (isMobile) {
 
 document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     try {
-        await navigator.clipboard.writeText(shareText + '\n' + window.location.href);
+        await navigator.clipboard.writeText(shareText + '\n' + publicUrl);
         const toast = document.getElementById('shareToast');
         toast.textContent = 'Приглашение и ссылка скопированы ✓';
         setTimeout(() => { toast.textContent = ''; }, 3000);
@@ -172,10 +222,23 @@ document.getElementById('shareCopyBtn').addEventListener('click', async () => {
 const canvas = document.getElementById('dustCanvas');
 if (canvas && !isSlowNet) {
     const ctx = canvas.getContext('2d');
-    let particles = [];
-    const resizeCanvas = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
-    window.addEventListener('resize', resizeCanvas); resizeCanvas();
-    for (let i = 0; i < 32; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.2 + 0.8, dx: (Math.random() - 0.5) * 0.25, dy: -Math.random() * 0.35 - 0.1, alpha: Math.random() * 0.6 + 0.2 });
+    const particles = new Array();
+    const resizeCanvas = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    for (let i = 0; i < 32; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.2 + 0.8,
+            dx: (Math.random() - 0.5) * 0.25,
+            dy: -Math.random() * 0.35 - 0.1,
+            alpha: Math.random() * 0.6 + 0.2
+        });
+    }
     (function animateDust() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of particles) {
@@ -183,9 +246,12 @@ if (canvas && !isSlowNet) {
             if (p.y < -10) p.y = canvas.height + 10;
             if (p.x < -10) p.x = canvas.width + 10;
             if (p.x > canvas.width + 10) p.x = -10;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(255, 224, 163, ' + p.alpha + ')';
-            ctx.shadowBlur = 8; ctx.shadowColor = '#f5c16c'; ctx.fill();
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#f5c16c';
+            ctx.fill();
         }
         requestAnimationFrame(animateDust);
     })();
