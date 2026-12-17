@@ -179,3 +179,7 @@ body.slow-net #dustCanvas { display: none; }
             radial-gradient(circle at 65% 45%, transparent 25%, rgba(20, 12, 9, 0.65) 88%) !important;
     }
 }
+
+/* Адаптивное переключение кнопок репоста ПК / телефон */
+body.has-native-share .desktop-only-share { display: none !important; }
+body.has-native-share .mobile-only-share { display: flex !important; }

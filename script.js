@@ -148,6 +148,7 @@ const publicUrl = window.location.protocol.startsWith('http')
     : (ogUrlMeta ? ogUrlMeta.content : window.location.href);
 
 const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
+const shareTitle = 'Спектакль ' + заголовки.название + ' (0+)';
 
 const sTg = new URL('https://t' + '.me');
 sTg.pathname = '/share/url';
@@ -157,56 +158,40 @@ sTg.searchParams.set('text', shareText);
 const sVk = new URL('https://vk' + '.com');
 sVk.pathname = '/share.php';
 sVk.searchParams.set('url', publicUrl);
-sVk.searchParams.set('title', shareText);
+sVk.searchParams.set('title', shareTitle);
 
-const sOk = new URL('https://ok' + '.ru');
+const sOk = new URL('https://connect.ok' + '.ru');
 sOk.pathname = '/offer';
 sOk.searchParams.set('url', publicUrl);
-sOk.searchParams.set('title', shareText);
+sOk.searchParams.set('title', shareTitle);
 
 const shareTgBtn = document.getElementById('shareTgBtn');
 const shareVkBtn = document.getElementById('shareVkBtn');
 const shareOkBtn = document.getElementById('shareOkBtn');
+const nativeShareBtn = document.getElementById('nativeShareBtn');
 
 if (shareTgBtn) shareTgBtn.href = sTg.toString();
 if (shareVkBtn) shareVkBtn.href = sVk.toString();
 if (shareOkBtn) shareOkBtn.href = sOk.toString();
 
-if (isMobile) {
-    if (shareTgBtn) {
-        shareTgBtn.removeAttribute('target');
-        shareTgBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const deepLink = 'tg://msg_url?url=' + encodeURIComponent(publicUrl) + '&text=' + encodeURIComponent(shareText);
-            let appOpened = false;
-            const onHide = () => { if (document.hidden) appOpened = true; };
-            document.addEventListener('visibilitychange', onHide, { once: true });
-            window.location.href = deepLink;
-            setTimeout(() => {
-                document.removeEventListener('visibilitychange', onHide);
-                if (!appOpened && !document.hidden) {
-                    window.location.href = sTg.toString();
-                }
-            }, 1500);
-        });
-    }
-
-    if (navigator.share) {
-        [shareVkBtn, shareOkBtn].forEach((el) => {
-            if (!el) return;
-            el.removeAttribute('target');
-            el.addEventListener('click', async (e) => {
-                e.preventDefault();
-                try {
-                    await navigator.share({
-                        title: 'Спектакль ' + заголовки.название + ' (0+)',
-                        text: shareText,
-                        url: publicUrl
-                    });
-                } catch {}
+if (isMobile && navigator.share && nativeShareBtn) {
+    document.body.classList.add('has-native-share');
+    nativeShareBtn.hidden = false;
+    nativeShareBtn.addEventListener('click', async () => {
+        try {
+            await navigator.share({
+                title: shareTitle,
+                text: shareText,
+                url: publicUrl
             });
-        });
-    }
+        } catch {}
+    });
+} else if (isMobile && shareTgBtn) {
+    shareTgBtn.removeAttribute('target');
+    shareTgBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'tg://msg_url?url=' + encodeURIComponent(publicUrl) + '&text=' + encodeURIComponent(shareText);
+    });
 }
 
 document.getElementById('shareCopyBtn').addEventListener('click', async () => {
