@@ -167,3 +167,27 @@ if (canvas && !isSlowNet) {
         requestAnimationFrame(animateDust);
     })();
 }
+
+// Умный переход на мобильных (открывает приложение ТГ с фолбэком в браузер, убирает target=_blank на телефонах)
+const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+if (isMobileDevice) {
+    ['shareTgBtn', 'shareVkBtn', 'shareOkBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.removeAttribute('target');
+    });
+    const tgBtn = document.getElementById('shareTgBtn');
+    if (tgBtn) {
+        const webShareHref = tgBtn.href;
+        const appUrl = new URL('tg://msg_url');
+        appUrl.searchParams.set('url', window.location.href);
+        appUrl.searchParams.set('text', shareText);
+        tgBtn.href = appUrl.toString();
+        tgBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = appUrl.toString();
+            setTimeout(() => {
+                if (!document.hidden) window.location.href = webShareHref;
+            }, 1200);
+        });
+    }
+}
