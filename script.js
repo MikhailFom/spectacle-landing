@@ -137,6 +137,25 @@ document.getElementById('shareVkBtn').href = sVk.toString();
 const sOk = new URL('https://ok.ru'); sOk.pathname = '/offer'; sOk.searchParams.set('url', window.location.href); sOk.searchParams.set('title', shareText);
 document.getElementById('shareOkBtn').href = sOk.toString();
 
+// На телефонах для ВК и ОК используем нативную шторку «Поделиться» (чтобы открывались установленные приложения без логина в браузере)
+if (isMobile && navigator.share) {
+    ['shareVkBtn', 'shareOkBtn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.removeAttribute('target');
+        el.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await navigator.share({
+                    title: заголовки.название,
+                    text: shareText,
+                    url: window.location.href
+                });
+            } catch {}
+        });
+    });
+}
+
 document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     try {
         await navigator.clipboard.writeText(shareText + '\n' + window.location.href);
