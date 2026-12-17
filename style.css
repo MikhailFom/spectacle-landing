@@ -35,7 +35,7 @@ html, body { max-width: 100%; overflow-x: hidden; background: #140c09; color: va
 
 .glass-card { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
 .panel-header { text-align: center; margin-bottom: 16px; border-bottom: 1px solid rgba(245, 193, 108, 0.2); padding-bottom: 12px; }
-.badge { display: inline-block; padding: 6px 16px; border: 1px solid rgba(245, 193, 108, 0.65); border-radius: 999px; font-size: clamp(0.9rem, 1.25vw, 1.02rem); font-weight: 700; letter-spacing: 0.02em; background: rgba(245, 193, 108, 0.14); color: var(--gold-bright); margin-bottom: 10px; }
+.badge { display: inline-block; padding: 6px 18px; border: 1px solid rgba(245, 193, 108, 0.7); border-radius: 999px; font-size: clamp(0.95rem, 1.35vw, 1.12rem); font-weight: 700; letter-spacing: 0.02em; background: rgba(245, 193, 108, 0.16); color: var(--gold-bright); margin-bottom: 10px; box-shadow: 0 4px 14px rgba(245, 193, 108, 0.12); }
 h1 {
     font-family: var(--font-serif); font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 700; line-height: 1.05; margin-bottom: 6px;
     background: linear-gradient(180deg, #fff6e5 10%, var(--gold) 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -81,7 +81,6 @@ h1 {
 
 /* Правильные пропорции фото ДК в модалке и бодрая кнопка «Поделиться» */
 .modal-dk-img { height: auto !important; aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
-.share-bar { margin-top: 14px; }
 .btn-share {
     width: 100%; padding: 11px 16px; border-radius: 12px; font-family: var(--font-sans); font-size: 0.92rem; font-weight: 700;
     background: linear-gradient(135deg, rgba(245, 193, 108, 0.22), rgba(223, 156, 62, 0.12));
@@ -89,9 +88,6 @@ h1 {
     display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .btn-share:hover { background: linear-gradient(135deg, var(--gold-bright), #df9c3e); color: #1b120e; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245, 193, 108, 0.28); }
-.social-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-.soc-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: var(--gold); border: 1px solid rgba(245,193,108,0.35); text-decoration: none; transition: 0.2s; }
-.soc-pill:hover { background: rgba(245,193,108,0.2); border-color: var(--gold); }
 
 /* Кнопки прямого репоста в мессенджеры */
 .share-bar { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
