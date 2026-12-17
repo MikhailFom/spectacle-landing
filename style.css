@@ -122,9 +122,9 @@ h1 {
 .modal-dk-img { display: none !important; }
 .modal-dialog {
     background:
-        linear-gradient(180deg, rgba(22, 13, 9, 0.25) 0%, rgba(22, 13, 9, 0.86) 46%, rgba(18, 10, 7, 0.96) 100%),
-        url('img/bear_clean.png') center 20% / cover no-repeat !important;
-    padding-top: 135px !important;
+        linear-gradient(180deg, rgba(22, 13, 9, 0.18) 0%, rgba(22, 13, 9, 0.88) 48%, #120a07 82%),
+        url('img/bear_clean.png') center 12% / cover no-repeat !important;
+    padding-top: 165px !important;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
 }
 .modal-close {
