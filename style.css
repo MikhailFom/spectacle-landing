@@ -35,7 +35,10 @@ html, body { max-width: 100%; overflow-x: hidden; background: #140c09; color: va
 
 .glass-card { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
 .panel-header { text-align: center; margin-bottom: 16px; border-bottom: 1px solid rgba(245, 193, 108, 0.2); padding-bottom: 12px; }
-.badge { display: block; font-size: clamp(0.86rem, 1.25vw, 1.04rem); font-weight: 700; letter-spacing: 0.03em; color: var(--gold-bright); margin-bottom: 10px; white-space: nowrap; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-bottom: 12px; }
+.badge-troupe { font-size: clamp(0.95rem, 1.3vw, 1.1rem); font-weight: 700; letter-spacing: 0.02em; color: var(--gold-bright); line-height: 1.25; }
+.badge-city { font-size: clamp(0.84rem, 1.1vw, 0.94rem); font-weight: 500; color: var(--gold); opacity: 0.92; line-height: 1.2; }
+.badge-age { display: inline-block; margin-top: 2px; padding: 1px 10px; border: 1px solid rgba(245, 193, 108, 0.45); border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: var(--gold-bright); background: rgba(245, 193, 108, 0.1); }
 h1 {
     display: inline-block; padding: 10px 22px; border: 1.5px solid rgba(245, 193, 108, 0.75); border-radius: 16px;
     background: linear-gradient(135deg, rgba(245, 193, 108, 0.18), rgba(223, 156, 62, 0.07));

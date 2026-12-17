@@ -4,7 +4,14 @@ const организаторы = конфиг.ОРГАНИЗАТОРЫ || new Ar
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-document.getElementById('uiBadge').textContent = заголовки.плашка;
+const uiBadge = document.getElementById('uiBadge');
+if (заголовки.коллектив) {
+    uiBadge.innerHTML = `<span class="badge-troupe">${заголовки.коллектив}</span>`
+        + (заголовки.город ? `<span class="badge-city">${заголовки.город}</span>` : '')
+        + (заголовки.возраст ? `<span class="badge-age">${заголовки.возраст}</span>` : '');
+} else {
+    uiBadge.textContent = (заголовки.коллектив || заголовки.плашка || '') || '';
+}
 document.getElementById('uiTitle').textContent = заголовки.название;
 document.getElementById('uiSubtitle').textContent = заголовки.описание;
 document.getElementById('uiScheduleHeading').textContent = заголовки.заголовок_расписания;
@@ -132,7 +139,7 @@ icsBookBtn.addEventListener('click', () => {
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tropinka//Spectacle//RU',
         'BEGIN:VEVENT', 'DTSTART:' + fmt(start), 'DTEND:' + fmt(end),
         'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
-        'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + заголовки.плашка,
+        'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
         'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const link = document.createElement('a');
