@@ -2,6 +2,7 @@ const конфиг = window.НАСТРОЙКИ_САЙТА;
 const заголовки = конфиг.ЗАГОЛОВКИ;
 const организаторы = конфиг.ОРГАНИЗАТОРЫ || [];
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 document.getElementById('uiBadge').textContent = заголовки.плашка;
 document.getElementById('uiTitle').textContent = заголовки.название;
@@ -59,7 +60,8 @@ function открытьМодалку(показ) {
     const тгЛюди = организаторы.filter((о) => о.телеграм);
     тгЛюди.forEach((орг) => {
         const a = document.createElement('a');
-        a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn btn-rsvp';
+        if (!isMobile) { a.target = '_blank'; a.rel = 'noopener'; }
+        a.className = 'btn btn-rsvp';
         const u = new URL('https://t.me');
         u.pathname = '/' + орг.телеграм.replace(/^@/, '');
         u.searchParams.set('text', текстОтметки);
@@ -119,52 +121,54 @@ icsBookBtn.addEventListener('click', () => {
     link.download = 'spektakl.ics'; link.click();
 });
 
+// Кнопки репоста
 const shareText = заголовки.текст_приглашения || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
 const sTg = new URL('https://t.me'); sTg.pathname = '/share/url'; sTg.searchParams.set('url', window.location.href); sTg.searchParams.set('text', shareText);
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const shareTgBtn = document.getElementById('shareTgBtn');
-if (isMobile && shareTgBtn) {
-    shareTgBtn.removeAttribute('target');
-    const tgAppUrl = new URL('tg://msg_url');
-    tgAppUrl.searchParams.set('url', window.location.href);
-    tgAppUrl.searchParams.set('text', shareText);
-    shareTgBtn.href = tgAppUrl.toString();
-} else if (shareTgBtn) {
-    shareTgBtn.href = sTg.toString();
-}
 const sVk = new URL('https://vk.com'); sVk.pathname = '/share.php'; sVk.searchParams.set('url', window.location.href); sVk.searchParams.set('title', shareText);
-document.getElementById('shareVkBtn').href = sVk.toString();
 const sOk = new URL('https://ok.ru'); sOk.pathname = '/offer'; sOk.searchParams.set('url', window.location.href); sOk.searchParams.set('title', shareText);
-document.getElementById('shareOkBtn').href = sOk.toString();
 
-// На телефонах для ВК и ОК используем нативную шторку «Поделиться» (чтобы открывались установленные приложения без логина в браузере)
-if (isMobile && navigator.share) {
-    ['shareVkBtn', 'shareOkBtn'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.removeAttribute('target');
-        el.addEventListener('click', async (e) => {
+const shareTgBtn = document.getElementById('shareTgBtn');
+const shareVkBtn = document.getElementById('shareVkBtn');
+const shareOkBtn = document.getElementById('shareOkBtn');
+
+if (shareTgBtn) shareTgBtn.href = sTg.toString();
+if (shareVkBtn) shareVkBtn.href = sVk.toString();
+if (shareOkBtn) shareOkBtn.href = sOk.toString();
+
+if (isMobile) {
+    if (shareTgBtn) {
+        shareTgBtn.removeAttribute('target');
+        shareTgBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            try {
-                await navigator.share({
-                    title: заголовки.название,
-                    text: shareText,
-                    url: window.location.href
-                });
-            } catch {}
+            const appUrl = new URL('tg://msg_url');
+            appUrl.searchParams.set('url', window.location.href);
+            appUrl.searchParams.set('text', shareText);
+            window.location.href = appUrl.toString();
+            setTimeout(() => { if (!document.hidden) window.location.href = sTg.toString(); }, 1300);
         });
-    });
+    }
+    if (navigator.share) {
+        [shareVkBtn, shareOkBtn].forEach((el) => {
+            if (!el) return;
+            el.removeAttribute('target');
+            el.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try { await navigator.share({ title: заголовки.название, text: shareText, url: window.location.href }); } catch {}
+            });
+        });
+    }
 }
 
 document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     try {
         await navigator.clipboard.writeText(shareText + '\n' + window.location.href);
         const toast = document.getElementById('shareToast');
-        toast.textContent = 'Ссылка скопирована — вставьте в MAX или чат ✓';
+        toast.textContent = 'Приглашение и ссылка скопированы ✓';
         setTimeout(() => { toast.textContent = ''; }, 3000);
     } catch {}
 });
 
+// Золотая пыльца
 const canvas = document.getElementById('dustCanvas');
 if (canvas && !isSlowNet) {
     const ctx = canvas.getContext('2d');
@@ -185,28 +189,4 @@ if (canvas && !isSlowNet) {
         }
         requestAnimationFrame(animateDust);
     })();
-}
-
-// Умный переход на мобильных (открывает приложение ТГ с фолбэком в браузер, убирает target=_blank на телефонах)
-const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-if (isMobileDevice) {
-    ['shareTgBtn', 'shareVkBtn', 'shareOkBtn'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.removeAttribute('target');
-    });
-    const tgBtn = document.getElementById('shareTgBtn');
-    if (tgBtn) {
-        const webShareHref = tgBtn.href;
-        const appUrl = new URL('tg://msg_url');
-        appUrl.searchParams.set('url', window.location.href);
-        appUrl.searchParams.set('text', shareText);
-        tgBtn.href = appUrl.toString();
-        tgBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            window.location.href = appUrl.toString();
-            setTimeout(() => {
-                if (!document.hidden) window.location.href = webShareHref;
-            }, 1200);
-        });
-    }
 }
