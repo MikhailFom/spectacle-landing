@@ -159,6 +159,7 @@ sTg.searchParams.set('text', shareText);
 const sVk = new URL('https://vk' + '.com');
 sVk.pathname = '/share.php';
 sVk.searchParams.set('url', publicUrl);
+sVk.searchParams.set('comment', shareText);
 
 const sOk = new URL('https://connect.ok' + '.ru');
 sOk.pathname = '/offer';
