@@ -201,3 +201,28 @@ body.has-native-share .mobile-only-share { display: flex !important; }
     margin-top: -4px;
     line-height: 1.35;
 }
+
+/* Блокировка фона и плавная прокрутка модалки поверх нижней панели браузера */
+body.modal-open {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
+}
+.modal {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    align-items: flex-start;
+    padding: 16px 12px calc(48px + env(safe-area-inset-bottom, 0px));
+}
+.modal-dialog {
+    margin: auto;
+}
+@media (max-width: 480px) {
+    .modal-dialog {
+        padding-top: 132px !important;
+        padding-bottom: 20px !important;
+    }
+}

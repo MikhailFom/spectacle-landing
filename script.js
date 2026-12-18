@@ -82,9 +82,25 @@ const closeModalBtn = document.getElementById('closeModalBtn');
 let текущийПоказ = null;
 let текстОтметки = '';
 let lastFocusedEl = null;
+let savedScrollY = 0;
+
+function lockBodyScroll() {
+    if (document.body.classList.contains('modal-open')) return;
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.top = `-${savedScrollY}px`;
+    document.body.classList.add('modal-open');
+}
+
+function unlockBodyScroll() {
+    if (!document.body.classList.contains('modal-open')) return;
+    document.body.classList.remove('modal-open');
+    document.body.style.top = '';
+    window.scrollTo(0, savedScrollY);
+}
 
 function открытьМодалку(показ) {
     lastFocusedEl = document.activeElement;
+    lockBodyScroll();
     текущийПоказ = показ;
     document.getElementById('modalPlaceText').textContent = показ.место_полно
         .replace(/Районный Дом культуры/g, 'Районный\u00A0Дом\u00A0культуры')
@@ -220,12 +236,14 @@ function открытьМодалку(показ) {
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'modalPlaceText');
-    closeModalBtn.focus();
+    modal.scrollTop = 0;
+    closeModalBtn.focus({ preventScroll: true });
 }
 
 function закрытьМодалку() {
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
+    unlockBodyScroll();
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
 }
 closeModalBtn.addEventListener('click', закрытьМодалку);
