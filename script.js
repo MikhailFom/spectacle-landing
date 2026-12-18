@@ -162,7 +162,7 @@ function открытьМодалку(показ) {
 
     const поделитьсяBtn = document.createElement('button');
     поделитьсяBtn.type = 'button';
-    поделитьсяBtn.className = 'btn btn-rsvp';
+    поделитьсяBtn.className = 'btn-ghost btn-full';
     поделитьсяBtn.textContent = '🔗 Поделиться';
     поделитьсяBtn.addEventListener('click', async () => {
         const og = document.querySelector('meta[property="og:url"]');
@@ -181,8 +181,6 @@ function открытьМодалку(показ) {
             if (toast) { toast.textContent = 'Приглашение и ссылка скопированы ✓'; setTimeout(() => { toast.textContent = ''; }, 3500); }
         } catch {}
     });
-    rsvpGrid.appendChild(поделитьсяBtn);
-
     callBookList.innerHTML = '';
     const телЛюди = организаторы.filter((о) => о.телефон);
     телЛюди.forEach((орг) => {
@@ -192,6 +190,7 @@ function открытьМодалку(показ) {
         a.textContent = телЛюди.length > 1 && орг.имя ? `📞 ${орг.имя}` : '📞 Позвонить организатору';
         callBookList.appendChild(a);
     });
+    callBookList.appendChild(поделитьсяBtn);
 
     const yUrl = new URL('https://yandex' + '.ru');
     yUrl.pathname = '/maps/';
