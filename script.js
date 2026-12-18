@@ -1,8 +1,28 @@
 const конфиг = window.НАСТРОЙКИ_САЙТА;
+if (!конфиг) {
+  console.error('НАСТРОЙКИ.js не загружен — сайт не может работать');
+  document.body.innerHTML = '<div style="padding:2rem;text-align:center;font-family:sans-serif">Не удалось загрузить настройки сайта. Обновите страницу.</div>';
+  throw new Error('CONFIG_MISSING');
+}
 const заголовки = конфиг.ЗАГОЛОВКИ;
 const организаторы = конфиг.ОРГАНИЗАТОРЫ || new Array();
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+const TOMSK_OFFSET = '+07:00';
+function parseEventDate(iso) {
+  const s = String(iso).trim();
+  if (/[zZ]$/.test(s) || /[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s + TOMSK_OFFSET);
+}
+function icsLocalFromDate(d) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tomsk', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  }).formatToParts(d);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return `${get('year')}${get('month')}${get('day')}T${get('hour')}${get('minute')}${get('second')}`;
+}
 
 const uiBadge = document.getElementById('uiBadge');
 if (заголовки.коллектив) {
@@ -30,12 +50,12 @@ const isSlowNet = Boolean(conn && (conn.saveData || ['slow-2g', '2g', '3g'].incl
 if (isSlowNet) document.body.classList.add('slow-net');
 
 const scheduleList = document.getElementById('scheduleList');
-const сейчас = new Date();
+const сейчасTs = Date.now();
 let ближайшийНайден = false;
 
 конфиг.ПОКАЗЫ.forEach((показ) => {
-    const датаПоказа = new Date(показ.дата_iso);
-    const прошёл = датаПоказа < сейчас;
+    const датаПоказа = parseEventDate(показ.дата_iso);
+    const прошёл = датаПоказа.getTime() < сейчасTs;
     const ближайший = !прошёл && !ближайшийНайден;
     if (ближайший) ближайшийНайден = true;
 
@@ -55,8 +75,10 @@ const icsBookBtn = document.getElementById('icsBookBtn');
 const closeModalBtn = document.getElementById('closeModalBtn');
 let текущийПоказ = null;
 let текстОтметки = '';
+let lastFocusedEl = null;
 
 function открытьМодалку(показ) {
+    lastFocusedEl = document.activeElement;
     текущийПоказ = показ;
     document.getElementById('modalPlaceText').textContent = показ.место_полно
         .replace(/Районный Дом культуры/g, 'Районный\u00A0Дом\u00A0культуры')
@@ -148,24 +170,38 @@ function открытьМодалку(показ) {
     mapBookBtn.href = yUrl.toString();
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'modalPlaceText');
+    closeModalBtn.focus();
 }
 
 function закрытьМодалку() {
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
 }
 closeModalBtn.addEventListener('click', закрытьМодалку);
 modal.addEventListener('click', (e) => { if (e.target === modal) закрытьМодалку(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('active')) закрытьМодалку(); });
+modal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !modal.classList.contains('active')) return;
+    const focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 icsBookBtn.addEventListener('click', () => {
     if (!текущийПоказ) return;
-    const start = new Date(текущийПоказ.дата_iso);
+    const start = parseEventDate(текущийПоказ.дата_iso);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
-    const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const startLocal = icsLocalFromDate(start);
+    const endLocal = icsLocalFromDate(end);
     const ics = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tropinka//Spectacle//RU',
-        'BEGIN:VEVENT', 'DTSTART:' + fmt(start), 'DTEND:' + fmt(end),
+        'BEGIN:VEVENT', 'DTSTART:' + startLocal, 'DTEND:' + endLocal,
         'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
         'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
         'END:VEVENT', 'END:VCALENDAR'
@@ -259,7 +295,10 @@ if (canvas && !isSlowNet) {
             alpha: Math.random() * 0.6 + 0.2
         });
     }
-    (function animateDust() {
+    let dustRunning = false;
+    let dustRaf = null;
+    function animateDust() {
+        if (!dustRunning) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of particles) {
             p.x += p.dx; p.y += p.dy;
@@ -273,6 +312,19 @@ if (canvas && !isSlowNet) {
             ctx.shadowColor = '#f5c16c';
             ctx.fill();
         }
-        requestAnimationFrame(animateDust);
-    })();
+        dustRaf = requestAnimationFrame(animateDust);
+    }
+    function startDust() {
+        if (dustRunning || document.hidden) return;
+        dustRunning = true;
+        dustRaf = requestAnimationFrame(animateDust);
+    }
+    function stopDust() {
+        dustRunning = false;
+        if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = null; }
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopDust(); else startDust();
+    });
+    if (!document.hidden) startDust();
 }
