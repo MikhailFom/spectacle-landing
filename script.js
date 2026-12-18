@@ -10,6 +10,7 @@ const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 const TOMSK_OFFSET = '+07:00';
+const длительностьПоказаМин = Number(конфиг.ДЛИТЕЛЬНОСТЬ_ПОКАЗА_МИН) || 90;
 function parseEventDate(iso) {
   const s = String(iso).trim();
   if (/[zZ]$/.test(s) || /[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
@@ -53,7 +54,11 @@ const scheduleList = document.getElementById('scheduleList');
 const сейчасTs = Date.now();
 let ближайшийНайден = false;
 
-конфиг.ПОКАЗЫ.forEach((показ) => {
+const списокПоказов = Array.isArray(конфиг.ПОКАЗЫ) ? конфиг.ПОКАЗЫ : [];
+if (списокПоказов.length === 0) {
+    scheduleList.innerHTML = '<div class="side-item is-past"><span>Расписание уточняется</span><div class="side-right"><strong>Следите за обновлениями</strong></div></div>';
+} else {
+списокПоказов.forEach((показ) => {
     const датаПоказа = parseEventDate(показ.дата_iso);
     const прошёл = датаПоказа.getTime() < сейчасTs;
     const ближайший = !прошёл && !ближайшийНайден;
@@ -65,7 +70,8 @@ let ближайшийНайден = false;
     btn.innerHTML = `<span>${показ.дата_кратко}${прошёл ? ' • прошёл' : ''}</span><div class="side-right"><strong>${показ.место_кратко}</strong><span class="side-hint">${ближайший ? 'Скоро →' : 'Адрес →'}</span></div>`;
     btn.addEventListener('click', () => открытьМодалку(показ));
     scheduleList.appendChild(btn);
-});
+    });
+}
 
 const modal = document.getElementById('bookingModal');
 const rsvpGrid = document.querySelector('.rsvp-grid');
@@ -154,6 +160,29 @@ function открытьМодалку(показ) {
         rsvpGrid.appendChild(smsBtn);
     }
 
+    const поделитьсяBtn = document.createElement('button');
+    поделитьсяBtn.type = 'button';
+    поделитьсяBtn.className = 'btn btn-rsvp';
+    поделитьсяBtn.textContent = '🔗 Поделиться';
+    поделитьсяBtn.addEventListener('click', async () => {
+        const og = document.querySelector('meta[property="og:url"]');
+        const urlШеринга = window.location.protocol.startsWith('http')
+            ? window.location.href.split('?')[0]
+            : (og ? og.content : window.location.href);
+        const текстШеринга = заголовки.текст_приглашения
+            || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
+        const заголовокШеринга = 'Спектакль ' + заголовки.название + ' (0+)';
+        if (navigator.share) {
+            try { await navigator.share({ title: заголовокШеринга, text: текстШеринга, url: urlШеринга }); return; } catch {}
+        }
+        try {
+            await navigator.clipboard.writeText(текстШеринга + '\n' + urlШеринга);
+            const toast = document.getElementById('rsvpToast');
+            if (toast) { toast.textContent = 'Приглашение и ссылка скопированы ✓'; setTimeout(() => { toast.textContent = ''; }, 3500); }
+        } catch {}
+    });
+    rsvpGrid.appendChild(поделитьсяBtn);
+
     callBookList.innerHTML = '';
     const телЛюди = организаторы.filter((о) => о.телефон);
     телЛюди.forEach((орг) => {
@@ -196,7 +225,7 @@ modal.addEventListener('keydown', (e) => {
 icsBookBtn.addEventListener('click', () => {
     if (!текущийПоказ) return;
     const start = parseEventDate(текущийПоказ.дата_iso);
-    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const end = new Date(start.getTime() + длительностьПоказаМин * 60 * 1000);
     const startLocal = icsLocalFromDate(start);
     const endLocal = icsLocalFromDate(end);
     const ics = [
@@ -218,6 +247,7 @@ icsBookBtn.addEventListener('click', () => {
         'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
         'LOCATION:' + текущийПоказ.адрес,
         'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
+        'URL:' + mapBookBtn.href,
         'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const link = document.createElement('a');
