@@ -192,10 +192,29 @@ function открытьМодалку(показ) {
     });
     callBookList.appendChild(поделитьсяBtn);
 
-    const yUrl = new URL('https://yandex' + '.ru');
-    yUrl.pathname = '/maps/';
-    yUrl.searchParams.set('text', показ.адрес);
-    mapBookBtn.href = yUrl.toString();
+    const адресТекст = String(показ.адрес || '').trim();
+    const адресНеУточнён = !адресТекст || /уточня/i.test(адресТекст);
+    const mapHint = document.getElementById('mapHint');
+    if (адресНеУточнён) {
+        mapBookBtn.removeAttribute('href');
+        mapBookBtn.classList.add('is-disabled');
+        mapBookBtn.setAttribute('aria-disabled', 'true');
+        if (mapHint) {
+            mapHint.textContent = 'Кнопка станет активной после указания точного адреса';
+            mapHint.hidden = false;
+        }
+    } else {
+        const yUrl = new URL('https://yandex' + '.ru');
+        yUrl.pathname = '/maps/';
+        yUrl.searchParams.set('text', адресТекст);
+        mapBookBtn.href = yUrl.toString();
+        mapBookBtn.classList.remove('is-disabled');
+        mapBookBtn.removeAttribute('aria-disabled');
+        if (mapHint) {
+            mapHint.textContent = '';
+            mapHint.hidden = true;
+        }
+    }
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
     modal.setAttribute('role', 'dialog');
@@ -244,11 +263,11 @@ icsBookBtn.addEventListener('click', () => {
         'DTSTART;TZID=Asia/Tomsk:' + startLocal,
         'DTEND;TZID=Asia/Tomsk:' + endLocal,
         'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
-        'LOCATION:' + текущийПоказ.адрес,
+        'LOCATION:' + (/уточня/i.test(String(текущийПоказ.адрес || '')) ? текущийПоказ.место_полно : текущийПоказ.адрес),
         'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
-        'URL:' + mapBookBtn.href,
+        (mapBookBtn.href ? 'URL:' + mapBookBtn.href : ''),
         'END:VEVENT', 'END:VCALENDAR'
-    ].join('\r\n');
+    ].filter(Boolean).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     link.download = 'spektakl.ics';

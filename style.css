@@ -186,3 +186,18 @@ body.slow-net #dustCanvas { display: none; }
 .mobile-only-share { display: none !important; }
 body.has-native-share .desktop-only-share { display: none !important; }
 body.has-native-share .mobile-only-share { display: flex !important; }
+
+/* Неактивная кнопка карты до уточнения адреса */
+.btn-sm.is-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(0.4);
+}
+.map-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: -4px;
+    line-height: 1.35;
+}
