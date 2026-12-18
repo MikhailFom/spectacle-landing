@@ -201,9 +201,23 @@ icsBookBtn.addEventListener('click', () => {
     const endLocal = icsLocalFromDate(end);
     const ics = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tropinka//Spectacle//RU',
-        'BEGIN:VEVENT', 'DTSTART:' + startLocal, 'DTEND:' + endLocal,
+        'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'X-WR-TIMEZONE:Asia/Tomsk',
+        'BEGIN:VTIMEZONE',
+        'TZID:Asia/Tomsk',
+        'BEGIN:STANDARD',
+        'DTSTART:19700101T000000',
+        'TZOFFSETFROM:+0700',
+        'TZOFFSETTO:+0700',
+        'TZNAME:Томск',
+        'END:STANDARD',
+        'END:VTIMEZONE',
+        'BEGIN:VEVENT',
+        'DTSTART;TZID=Asia/Tomsk:' + startLocal,
+        'DTEND;TZID=Asia/Tomsk:' + endLocal,
         'SUMMARY:Спектакль ' + заголовки.название + ' (0+)',
-        'LOCATION:' + текущийПоказ.адрес, 'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
+        'LOCATION:' + текущийПоказ.адрес,
+        'DESCRIPTION:Вход свободный! ' + (заголовки.коллектив || заголовки.плашка || ''),
         'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const link = document.createElement('a');
