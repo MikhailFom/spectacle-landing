@@ -312,19 +312,25 @@ sVk.pathname = '/share.php';
 sVk.searchParams.set('url', publicUrl);
 sVk.searchParams.set('comment', shareText);
 
-const sOk = new URL('https://connect.ok' + '.ru');
-sOk.pathname = '/offer';
-sOk.searchParams.set('url', publicUrl);
-
 const shareTgBtn = document.getElementById('shareTgBtn');
 const shareVkBtn = document.getElementById('shareVkBtn');
-const shareOkBtn = document.getElementById('shareOkBtn');
 const nativeShareBtn = document.getElementById('nativeShareBtn');
 
 if (shareTgBtn) shareTgBtn.href = sTg.toString();
 if (shareVkBtn) shareVkBtn.href = sVk.toString();
-if (shareOkBtn) shareOkBtn.href = sOk.toString();
 
+const shareMaxBtn = document.getElementById('shareMaxBtn');
+if (shareMaxBtn) {
+    const sMax = new URL('https://max' + '.ru');
+    sMax.pathname = '/:share';
+    sMax.searchParams.set('text', shareText + '\n' + publicUrl);
+    shareMaxBtn.href = sMax.toString();
+    shareMaxBtn.addEventListener('click', () => {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareText + '\n' + publicUrl).catch(() => {});
+        }
+    });
+}
 if (isMobile && navigator.share && nativeShareBtn) {
     document.body.classList.add('has-native-share');
     nativeShareBtn.hidden = false;
