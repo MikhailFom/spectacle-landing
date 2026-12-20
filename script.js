@@ -360,55 +360,78 @@ document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     } catch {}
 });
 
-// Золотая пыльца
+// Золотая пыльца (оптимизировано через кэшированный спрайт без shadowBlur на каждый кадр)
 const canvas = document.getElementById('dustCanvas');
 if (canvas && !isSlowNet) {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     const particles = new Array();
+
+    // Рисуем 1 раз эталонную светящуюся пылинку в отдельный мини-canvas
+    const sprite = document.createElement('canvas');
+    sprite.width = 32;
+    sprite.height = 32;
+    const sCtx = sprite.getContext('2d');
+    const grad = sCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+    grad.addColorStop(0, 'rgba(255, 240, 200, 1)');
+    grad.addColorStop(0.35, 'rgba(245, 193, 108, 0.7)');
+    grad.addColorStop(1, 'rgba(245, 193, 108, 0)');
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 32, 32);
+
     const resizeCanvas = () => {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
     };
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
-    for (let i = 0; i < 32; i++) {
+
+    for (let i = 0; i < 28; i++) {
         particles.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            r: Math.random() * 2.2 + 0.8,
-            dx: (Math.random() - 0.5) * 0.25,
-            dy: -Math.random() * 0.35 - 0.1,
-            alpha: Math.random() * 0.6 + 0.2
+            size: Math.random() * 14 + 6,
+            dx: (Math.random() - 0.5) * 0.45,
+            dy: -Math.random() * 0.65 - 0.2,
+            alpha: Math.random() * 0.65 + 0.25
         });
     }
+
     let dustRunning = false;
     let dustRaf = null;
-    function animateDust() {
+    let lastFrameTime = 0;
+    const frameInterval = 1000 / 30; // 30 FPS достаточно для плавной пыльцы
+
+    function animateDust(now) {
         if (!dustRunning) return;
+        dustRaf = requestAnimationFrame(animateDust);
+        if (now - lastFrameTime < frameInterval) return;
+        lastFrameTime = now;
+
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of particles) {
-            p.x += p.dx; p.y += p.dy;
-            if (p.y < -10) p.y = canvas.height + 10;
-            if (p.x < -10) p.x = canvas.width + 10;
-            if (p.x > canvas.width + 10) p.x = -10;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 224, 163, ' + p.alpha + ')';
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = '#f5c16c';
-            ctx.fill();
+            p.x += p.dx;
+            p.y += p.dy;
+            if (p.y < -20) p.y = canvas.height + 20;
+            if (p.x < -20) p.x = canvas.width + 20;
+            if (p.x > canvas.width + 20) p.x = -20;
+            ctx.globalAlpha = p.alpha;
+            ctx.drawImage(sprite, p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
         }
-        dustRaf = requestAnimationFrame(animateDust);
+        ctx.globalAlpha = 1;
     }
+
     function startDust() {
         if (dustRunning || document.hidden) return;
         dustRunning = true;
+        lastFrameTime = performance.now();
         dustRaf = requestAnimationFrame(animateDust);
     }
+
     function stopDust() {
         dustRunning = false;
         if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = null; }
     }
+
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopDust(); else startDust();
     });
