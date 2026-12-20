@@ -360,13 +360,12 @@ document.getElementById('shareCopyBtn').addEventListener('click', async () => {
     } catch {}
 });
 
-// Золотая пыльца (оптимизировано через кэшированный спрайт без shadowBlur на каждый кадр)
+// Золотая пыльца (непрерывная, 0.5x буфер + спрайт)
 const canvas = document.getElementById('dustCanvas');
 if (canvas && !isSlowNet) {
     const ctx = canvas.getContext('2d', { alpha: true });
-    const particles = new Array();
+    const particles = [];
 
-    // Рисуем 1 раз эталонную светящуюся пылинку в отдельный мини-canvas
     const sprite = document.createElement('canvas');
     sprite.width = 32;
     sprite.height = 32;
@@ -379,8 +378,8 @@ if (canvas && !isSlowNet) {
     sCtx.fillRect(0, 0, 32, 32);
 
     const resizeCanvas = () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        canvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
+        canvas.height = Math.max(240, Math.floor(window.innerHeight * 0.5));
     };
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
@@ -389,9 +388,9 @@ if (canvas && !isSlowNet) {
         particles.push({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
-            size: Math.random() * 14 + 6,
-            dx: (Math.random() - 0.5) * 0.45,
-            dy: -Math.random() * 0.65 - 0.2,
+            size: Math.random() * 7 + 3,
+            dx: (Math.random() - 0.5) * 0.25,
+            dy: -Math.random() * 0.35 - 0.1,
             alpha: Math.random() * 0.65 + 0.25
         });
     }
@@ -399,7 +398,7 @@ if (canvas && !isSlowNet) {
     let dustRunning = false;
     let dustRaf = null;
     let lastFrameTime = 0;
-    const frameInterval = 1000 / 30; // 30 FPS достаточно для плавной пыльцы
+    const frameInterval = 1000 / 30;
 
     function animateDust(now) {
         if (!dustRunning) return;
@@ -411,11 +410,17 @@ if (canvas && !isSlowNet) {
         for (const p of particles) {
             p.x += p.dx;
             p.y += p.dy;
-            if (p.y < -20) p.y = canvas.height + 20;
-            if (p.x < -20) p.x = canvas.width + 20;
-            if (p.x > canvas.width + 20) p.x = -20;
+            if (p.y < -12) p.y = canvas.height + 12;
+            if (p.x < -12) p.x = canvas.width + 12;
+            if (p.x > canvas.width + 12) p.x = -12;
             ctx.globalAlpha = p.alpha;
-            ctx.drawImage(sprite, p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+            ctx.drawImage(
+                sprite,
+                p.x - p.size * 0.5,
+                p.y - p.size * 0.5,
+                p.size,
+                p.size
+            );
         }
         ctx.globalAlpha = 1;
     }
