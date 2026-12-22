@@ -30,6 +30,38 @@ function copyTextSafe(text) {
 
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+function getBasePublicUrl() {
+    const og = document.querySelector('meta[property="og:url"]');
+    return window.location.protocol.startsWith('http')
+        ? window.location.href.split('#')[0].split('?')[0]
+        : (og ? og.content : window.location.href.split('#')[0].split('?')[0]);
+}
+
+function getShowSlug(показ, idx) {
+    const m = String(показ.дата_iso || '').match(/^(\d{4}-\d{2}-\d{2})/);
+    const base = m ? m[1] : String(idx + 1);
+    const sameDay = (Array.isArray(конфиг.ПОКАЗЫ) ? конфиг.ПОКАЗЫ : [])
+        .filter((p) => String(p.дата_iso || '').startsWith(base));
+    return sameDay.length > 1 ? `${base}-${idx + 1}` : base;
+}
+
+function buildShowShareUrl(показ, idx) {
+    const base = getBasePublicUrl();
+    const slug = getShowSlug(показ, idx);
+    return `${base}?show=${encodeURIComponent(slug)}`;
+}
+
+function buildShowShareText(показ) {
+    const адрес = String(показ.адрес || '').trim();
+    const адресСтрока = адрес && !/уточня/i.test(адрес) ? ` (${адрес})` : '';
+    return [
+        `Приглашаем на добрую новогоднюю сказку ${заголовки.название} (0+)!`,
+        `📅 ${показ.дата_полно}`,
+        `📍 ${показ.место_полно}${адресСтрока}`,
+        `Вход свободный!`
+    ].join('\n');
+}
+
 const TOMSK_OFFSET = '+07:00';
 const длительностьПоказаМин = Number(конфиг.ДЛИТЕЛЬНОСТЬ_ПОКАЗА_МИН) || 90;
 function parseEventDate(iso) {
@@ -79,7 +111,7 @@ const списокПоказов = Array.isArray(конфиг.ПОКАЗЫ) ? к
 if (списокПоказов.length === 0) {
     scheduleList.innerHTML = '<div class="side-item is-past"><span>Расписание уточняется</span><div class="side-right"><strong>Следите за обновлениями</strong></div></div>';
 } else {
-списокПоказов.forEach((показ) => {
+списокПоказов.forEach((показ, idx) => {
     const датаПоказа = parseEventDate(показ.дата_iso);
     const прошёл = датаПоказа.getTime() < сейчасTs;
     const ближайший = !прошёл && !ближайшийНайден;
@@ -89,7 +121,7 @@ if (списокПоказов.length === 0) {
     btn.type = 'button';
     btn.className = 'side-item' + (прошёл ? ' is-past' : '') + (ближайший ? ' is-nearest' : '');
     btn.innerHTML = `<span>${показ.дата_кратко}${прошёл ? ' • прошёл' : ''}</span><div class="side-right"><strong>${показ.место_кратко}</strong><span class="side-hint">${ближайший ? 'Скоро →' : 'Адрес →'}</span></div>`;
-    btn.addEventListener('click', () => открытьМодалку(показ));
+    btn.addEventListener('click', () => открытьМодалку(показ, idx));
     scheduleList.appendChild(btn);
     });
 }
@@ -119,7 +151,7 @@ function unlockBodyScroll() {
     window.scrollTo(0, savedScrollY);
 }
 
-function открытьМодалку(показ) {
+function открытьМодалку(показ, показIdx) {
     lastFocusedEl = document.activeElement;
     lockBodyScroll();
     текущийПоказ = показ;
@@ -202,26 +234,28 @@ function открытьМодалку(показ) {
         rsvpGrid.appendChild(smsBtn);
     }
 
+    const idx = typeof показIdx === 'number' ? показIdx : списокПоказов.indexOf(показ);
     const поделитьсяBtn = document.createElement('button');
     поделитьсяBtn.type = 'button';
     поделитьсяBtn.className = 'btn-ghost btn-full';
-    поделитьсяBtn.textContent = '🔗 Поделиться';
+    поделитьсяBtn.textContent = '🔗 Поделиться этим показом';
     поделитьсяBtn.addEventListener('click', async () => {
-        const og = document.querySelector('meta[property="og:url"]');
-        const urlШеринга = window.location.protocol.startsWith('http')
-            ? window.location.href.split('?')[0]
-            : (og ? og.content : window.location.href);
-        const текстШеринга = заголовки.текст_приглашения
-            || `Приглашаем на спектакль ${заголовки.название} (0+)! Вход свободный!`;
-        const заголовокШеринга = 'Спектакль ' + заголовки.название + ' (0+)';
+        const urlШеринга = buildShowShareUrl(показ, idx);
+        const текстШеринга = buildShowShareText(показ);
+        const полныйТекст = `${текстШеринга}\n\n${urlШеринга}`;
         if (navigator.share) {
-            try { await navigator.share({ title: заголовокШеринга, text: текстШеринга, url: urlШеринга }); return; } catch {}
+            try { await navigator.share({ text: полныйТекст }); return; } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
         }
-        try {
-            await navigator.clipboard.writeText(текстШеринга + '\n' + urlШеринга);
-            const toast = document.getElementById('rsvpToast');
-            if (toast) { toast.textContent = 'Приглашение и ссылка скопированы ✓'; setTimeout(() => { toast.textContent = ''; }, 3500); }
-        } catch {}
+        const ok = copyTextSafe(полныйТекст);
+        const toast = document.getElementById('rsvpToast');
+        if (toast) {
+            toast.textContent = ok
+                ? 'Приглашение на этот показ и ссылка скопированы ✓'
+                : 'Не удалось скопировать ссылку';
+            setTimeout(() => { toast.textContent = ''; }, 3500);
+        }
     });
     callBookList.innerHTML = '';
     const телЛюди = организаторы.filter((о) => о.телефон);
@@ -270,6 +304,10 @@ function закрытьМодалку() {
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
     unlockBodyScroll();
+    if (window.history && window.history.replaceState && window.location.search.includes('show=')) {
+        const cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState(null, '', cleanUrl);
+    }
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
 }
 closeModalBtn.addEventListener('click', закрытьМодалку);
@@ -365,9 +403,7 @@ if (isMobile && navigator.share && nativeShareBtn) {
     nativeShareBtn.addEventListener('click', async () => {
         try {
             await navigator.share({
-                title: shareTitle,
-                text: shareText,
-                url: publicUrl
+                text: `${shareText}\n\n${publicUrl}`
             });
         } catch {}
     });
@@ -470,3 +506,14 @@ if (canvas && !isSlowNet) {
     });
     if (!document.hidden) startDust();
 }
+
+// Автооткрытие конкретного показа по ссылке ?show=YYYY-MM-DD
+(function autoOpenRequestedShow() {
+    if (!списокПоказов.length) return;
+    const req = new URLSearchParams(window.location.search).get('show');
+    if (!req) return;
+    const targetIdx = списокПоказов.findIndex((p, i) => getShowSlug(p, i) === req);
+    if (targetIdx !== -1) {
+        открытьМодалку(списокПоказов[targetIdx], targetIdx);
+    }
+})();
