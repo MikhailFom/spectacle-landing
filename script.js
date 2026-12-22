@@ -347,12 +347,16 @@ if (shareVkBtn) shareVkBtn.href = sVk.toString();
 
 const shareMaxBtn = document.getElementById('shareMaxBtn');
 if (shareMaxBtn) {
-    const sMax = new URL('https://max' + '.ru');
-    sMax.pathname = '/:share';
-    sMax.searchParams.set('text', shareText + '\n' + publicUrl);
-    shareMaxBtn.href = sMax.toString();
-    shareMaxBtn.addEventListener('click', () => {
+    shareMaxBtn.href = 'https://web.max' + '.ru';
+    shareMaxBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         copyTextSafe(shareText + '\n' + publicUrl);
+        const toast = document.getElementById('shareToast');
+        if (toast) {
+            toast.textContent = 'Приглашение скопировано — вставьте в нужный чат MAX ✓';
+            setTimeout(() => { toast.textContent = ''; }, 4500);
+        }
+        window.open('https://web.max' + '.ru', '_blank', 'noopener');
     });
 }
 if (isMobile && navigator.share && nativeShareBtn) {
