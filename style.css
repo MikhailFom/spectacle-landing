@@ -226,3 +226,15 @@ body.modal-open {
         padding-bottom: 20px !important;
     }
 }
+
+/* Панель кнопок репоста конкретного показа внутри модального окна (ПК) */
+.modal-share-panel {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+.modal-share-panel[hidden] {
+    display: none;
+}

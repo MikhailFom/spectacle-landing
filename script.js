@@ -235,18 +235,73 @@ function открытьМодалку(показ, показIdx) {
     }
 
     const idx = typeof показIdx === 'number' ? показIdx : списокПоказов.indexOf(показ);
+    const urlШеринга = buildShowShareUrl(показ, idx);
+    const текстШеринга = buildShowShareText(показ);
+    const полныйТекст = `${текстШеринга}\n\n${urlШеринга}`;
+
     const поделитьсяBtn = document.createElement('button');
     поделитьсяBtn.type = 'button';
     поделитьсяBtn.className = 'btn-ghost btn-full';
     поделитьсяBtn.textContent = '🔗 Поделиться этим показом';
+
+    const modalSharePanel = document.createElement('div');
+    modalSharePanel.className = 'modal-share-panel';
+    modalSharePanel.hidden = true;
+
+    if (!isMobile) {
+        const tgShowUrl = new URL('https://t' + '.me');
+        tgShowUrl.pathname = '/share/url';
+        tgShowUrl.searchParams.set('url', urlШеринга);
+        tgShowUrl.searchParams.set('text', текстШеринга);
+
+        const vkShowUrl = new URL('https://vk' + '.com');
+        vkShowUrl.pathname = '/share.php';
+        vkShowUrl.searchParams.set('url', urlШеринга);
+        vkShowUrl.searchParams.set('comment', текстШеринга);
+
+        const tgIcon = document.getElementById('shareTgBtn')?.innerHTML || 'TG';
+        const vkIcon = document.getElementById('shareVkBtn')?.innerHTML || 'VK';
+        const maxIcon = document.getElementById('shareMaxBtn')?.innerHTML || 'MAX';
+        const copyIcon = document.getElementById('shareCopyBtn')?.innerHTML || '📋';
+
+        modalSharePanel.innerHTML = `
+            <a href="${tgShowUrl.toString()}" target="_blank" rel="noopener" class="share-icon-btn" title="Отправить в Telegram" aria-label="Telegram">${tgIcon}</a>
+            <a href="${vkShowUrl.toString()}" target="_blank" rel="noopener" class="share-icon-btn" title="Поделиться ВКонтакте" aria-label="ВКонтакте">${vkIcon}</a>
+            <button type="button" class="share-icon-btn" data-action="max" title="Поделиться в MAX" aria-label="MAX">${maxIcon}</button>
+            <button type="button" class="share-icon-btn" data-action="copy" title="Скопировать приглашение" aria-label="Скопировать">${copyIcon}</button>
+        `;
+
+        modalSharePanel.querySelector('[data-action="max"]')?.addEventListener('click', () => {
+            copyTextSafe(полныйТекст);
+            const toast = document.getElementById('rsvpToast');
+            if (toast) {
+                toast.textContent = 'Приглашение на этот показ скопировано — вставьте в чат MAX ✓';
+                setTimeout(() => { toast.textContent = ''; }, 4500);
+            }
+            window.open('https://web.max' + '.ru', '_blank', 'noopener');
+        });
+
+        modalSharePanel.querySelector('[data-action="copy"]')?.addEventListener('click', () => {
+            const ok = copyTextSafe(полныйТекст);
+            const toast = document.getElementById('rsvpToast');
+            if (toast) {
+                toast.textContent = ok
+                    ? 'Приглашение на этот показ и ссылка скопированы ✓'
+                    : 'Не удалось скопировать ссылку';
+                setTimeout(() => { toast.textContent = ''; }, 3500);
+            }
+        });
+    }
+
     поделитьсяBtn.addEventListener('click', async () => {
-        const urlШеринга = buildShowShareUrl(показ, idx);
-        const текстШеринга = buildShowShareText(показ);
-        const полныйТекст = `${текстШеринга}\n\n${urlШеринга}`;
-        if (navigator.share) {
+        if (isMobile && navigator.share) {
             try { await navigator.share({ text: полныйТекст }); return; } catch (err) {
                 if (err && err.name === 'AbortError') return;
             }
+        }
+        if (!isMobile) {
+            modalSharePanel.hidden = !modalSharePanel.hidden;
+            return;
         }
         const ok = copyTextSafe(полныйТекст);
         const toast = document.getElementById('rsvpToast');
@@ -267,6 +322,7 @@ function открытьМодалку(показ, показIdx) {
         callBookList.appendChild(a);
     });
     callBookList.appendChild(поделитьсяBtn);
+    if (!isMobile) callBookList.appendChild(modalSharePanel);
 
     const адресТекст = String(показ.адрес || '').trim();
     const адресНеУточнён = !адресТекст || /уточня/i.test(адресТекст);
