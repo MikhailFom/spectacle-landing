@@ -7,6 +7,27 @@ if (!конфиг) {
 const заголовки = конфиг.ЗАГОЛОВКИ;
 const организаторы = конфиг.ОРГАНИЗАТОРЫ || new Array();
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
+function copyTextSafe(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        copied = true;
+    }
+    return copied;
+}
+
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 const TOMSK_OFFSET = '+07:00';
@@ -139,15 +160,20 @@ function открытьМодалку(показ) {
         if (!isMobile) { maxBtn.target = '_blank'; maxBtn.rel = 'noopener'; }
         maxBtn.className = 'btn btn-rsvp';
         maxBtn.textContent = максЛюди.length > 1 && орг.имя ? `MAX (${орг.имя})` : 'MAX';
-        maxBtn.addEventListener('click', async (e) => {
-            try {
-                await navigator.clipboard.writeText(текстОтметки);
-                const toast = document.getElementById('rsvpToast');
-                if (toast) {
-                    toast.textContent = 'Текст отметки скопирован — вставьте в MAX ✓';
-                    setTimeout(() => { toast.textContent = ''; }, 3500);
-                }
-            } catch {}
+        maxBtn.addEventListener('click', (e) => {
+            const ok = copyTextSafe(текстОтметки);
+            const origLabel = maxBtn.textContent;
+            if (ok) {
+                maxBtn.textContent = 'Скопировано! Вставьте в чат ✓';
+                setTimeout(() => { maxBtn.textContent = origLabel; }, 4000);
+            }
+            const toast = document.getElementById('rsvpToast');
+            if (toast) {
+                toast.textContent = ok
+                    ? 'Текст отметки скопирован — просто нажмите «Вставить» в чате MAX ✓'
+                    : 'Откройте чат MAX и напишите дату и место показа';
+                setTimeout(() => { toast.textContent = ''; }, 5000);
+            }
             if (isMobile) {
                 e.preventDefault();
                 const webTarget = maxBtn.href;
@@ -326,9 +352,7 @@ if (shareMaxBtn) {
     sMax.searchParams.set('text', shareText + '\n' + publicUrl);
     shareMaxBtn.href = sMax.toString();
     shareMaxBtn.addEventListener('click', () => {
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(shareText + '\n' + publicUrl).catch(() => {});
-        }
+        copyTextSafe(shareText + '\n' + publicUrl);
     });
 }
 if (isMobile && navigator.share && nativeShareBtn) {
