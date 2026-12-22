@@ -29,6 +29,7 @@ function copyTextSafe(text) {
 }
 
 function showMaxHelpModal(titleText, descText, targetUrl) {
+    const finalUrl = targetUrl || ('https://web.max' + '.ru');
     let box = document.getElementById('maxHelpOverlay');
     if (!box) {
         box = document.createElement('div');
@@ -39,23 +40,49 @@ function showMaxHelpModal(titleText, descText, targetUrl) {
                 <div class="max-help-icon">📋</div>
                 <h4 class="max-help-title" id="maxHelpTitle"></h4>
                 <p class="max-help-desc" id="maxHelpDesc"></p>
+                <p class="max-help-timer" id="maxHelpTimer"></p>
                 <div class="max-help-actions">
-                    <a href="https://max.ru" target="_blank" rel="noopener" class="btn btn-full" id="maxHelpGoBtn">Открыть MAX ↗</a>
-                    <button type="button" class="btn-ghost btn-full" id="maxHelpCloseBtn">Понятно, закрыть</button>
+                    <a href="https://max.ru" target="_blank" rel="noopener" class="btn btn-full" id="maxHelpGoBtn">Открыть MAX сейчас ↗</a>
+                    <button type="button" class="btn-ghost btn-full" id="maxHelpCloseBtn">Отмена / закрыть</button>
                 </div>
             </div>
         `;
         document.body.appendChild(box);
-        box.addEventListener('click', (e) => { if (e.target === box) box.classList.remove('is-open'); });
-        box.querySelector('#maxHelpCloseBtn').addEventListener('click', () => box.classList.remove('is-open'));
+        const closeBox = () => {
+            clearInterval(box._countdownTimer);
+            box.classList.remove('is-open');
+        };
+        box.addEventListener('click', (e) => { if (e.target === box) closeBox(); });
+        box.querySelector('#maxHelpCloseBtn').addEventListener('click', closeBox);
         box.querySelector('#maxHelpGoBtn').addEventListener('click', () => {
-            setTimeout(() => box.classList.remove('is-open'), 400);
+            clearInterval(box._countdownTimer);
+            setTimeout(closeBox, 450);
         });
     }
+    clearInterval(box._countdownTimer);
     box.querySelector('#maxHelpTitle').textContent = titleText;
     box.querySelector('#maxHelpDesc').textContent = descText;
-    box.querySelector('#maxHelpGoBtn').href = targetUrl || ('https://web.max' + '.ru');
-    box.classList.add('is-open');
+    const goBtn = box.querySelector('#maxHelpGoBtn');
+    const timerEl = box.querySelector('#maxHelpTimer');
+    goBtn.href = finalUrl;
+
+    let secLeft = 3;
+    timerEl.textContent = `MAX откроется автоматически через ${secLeft} сек…`;
+    box.classList.remove('is-open');
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => box.classList.add('is-open'));
+    });
+
+    box._countdownTimer = setInterval(() => {
+        secLeft -= 1;
+        if (secLeft > 0) {
+            timerEl.textContent = `MAX откроется автоматически через ${secLeft} сек…`;
+        } else {
+            clearInterval(box._countdownTimer);
+            timerEl.textContent = 'Открываем MAX… (если вкладка не открылась, нажмите кнопку ниже)';
+            window.open(finalUrl, '_blank', 'noopener');
+        }
+    }, 1000);
 }
 
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);

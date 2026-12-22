@@ -244,43 +244,62 @@ body.modal-open {
     position: fixed;
     inset: 0;
     z-index: 1200;
-    background: rgba(10, 5, 3, 0.78);
-    backdrop-filter: blur(5px);
-    display: none;
+    background: rgba(10, 5, 3, 0.8);
+    backdrop-filter: blur(6px);
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 .max-help-overlay.is-open {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 .max-help-card {
     width: 100%;
-    max-width: 390px;
-    padding: 24px 20px 20px;
-    border-radius: 18px;
-    background: linear-gradient(160deg, #2a170f, #170c08);
+    max-width: 400px;
+    padding: 26px 22px 22px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #2b1810, #160b08);
     border: 1.5px solid var(--gold-bright);
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.9), 0 0 28px rgba(245, 193, 108, 0.28);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 32px rgba(245, 193, 108, 0.28);
     text-align: center;
-    animation: cardEnter 0.22s ease-out both;
+    opacity: 0;
+    transform: translateY(26px) scale(0.94);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.max-help-overlay.is-open .max-help-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
 }
 .max-help-icon {
-    font-size: 2rem;
+    font-size: 2.1rem;
     line-height: 1;
     margin-bottom: 10px;
 }
 .max-help-title {
     font-family: var(--font-serif);
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     color: var(--gold-bright);
     margin-bottom: 8px;
 }
 .max-help-desc {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--text);
-    line-height: 1.45;
+    line-height: 1.48;
+    margin-bottom: 12px;
+}
+.max-help-timer {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gold);
     margin-bottom: 16px;
+    min-height: 1.2em;
 }
 .max-help-actions {
     display: flex;
