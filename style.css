@@ -239,30 +239,51 @@ body.modal-open {
     display: none;
 }
 
-/* Крупное заметное уведомление о копировании поверх модальных окон */
-.copy-banner {
+/* Центральное всплывающее окно-подсказка для MAX (ПК) */
+.max-help-overlay {
     position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%) translateY(20px);
-    z-index: 999;
-    max-width: min(92vw, 460px);
-    padding: 13px 18px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #2b1810, #190e09);
-    border: 1.5px solid var(--gold-bright);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 193, 108, 0.25);
-    color: var(--gold-bright);
-    font-family: var(--font-sans);
-    font-size: 0.92rem;
-    font-weight: 600;
-    line-height: 1.38;
-    text-align: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(10, 5, 3, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
 }
-.copy-banner.is-visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+.max-help-overlay.is-open {
+    display: flex;
+}
+.max-help-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 24px 20px 20px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #2a170f, #170c08);
+    border: 1.5px solid var(--gold-bright);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.9), 0 0 28px rgba(245, 193, 108, 0.28);
+    text-align: center;
+    animation: cardEnter 0.22s ease-out both;
+}
+.max-help-icon {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+.max-help-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--gold-bright);
+    margin-bottom: 8px;
+}
+.max-help-desc {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.45;
+    margin-bottom: 16px;
+}
+.max-help-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }

@@ -28,22 +28,34 @@ function copyTextSafe(text) {
     return copied;
 }
 
-function showCopyBanner(text, duration = 5500) {
-    let banner = document.getElementById('globalCopyBanner');
-    if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'globalCopyBanner';
-        banner.className = 'copy-banner';
-        banner.setAttribute('role', 'status');
-        banner.setAttribute('aria-live', 'polite');
-        document.body.appendChild(banner);
+function showMaxHelpModal(titleText, descText, targetUrl) {
+    let box = document.getElementById('maxHelpOverlay');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'maxHelpOverlay';
+        box.className = 'max-help-overlay';
+        box.innerHTML = `
+            <div class="max-help-card" role="dialog" aria-modal="true">
+                <div class="max-help-icon">📋</div>
+                <h4 class="max-help-title" id="maxHelpTitle"></h4>
+                <p class="max-help-desc" id="maxHelpDesc"></p>
+                <div class="max-help-actions">
+                    <a href="https://max.ru" target="_blank" rel="noopener" class="btn btn-full" id="maxHelpGoBtn">Открыть MAX ↗</a>
+                    <button type="button" class="btn-ghost btn-full" id="maxHelpCloseBtn">Понятно, закрыть</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => { if (e.target === box) box.classList.remove('is-open'); });
+        box.querySelector('#maxHelpCloseBtn').addEventListener('click', () => box.classList.remove('is-open'));
+        box.querySelector('#maxHelpGoBtn').addEventListener('click', () => {
+            setTimeout(() => box.classList.remove('is-open'), 400);
+        });
     }
-    banner.textContent = text;
-    banner.classList.add('is-visible');
-    clearTimeout(banner._hideTimer);
-    banner._hideTimer = setTimeout(() => {
-        banner.classList.remove('is-visible');
-    }, duration);
+    box.querySelector('#maxHelpTitle').textContent = titleText;
+    box.querySelector('#maxHelpDesc').textContent = descText;
+    box.querySelector('#maxHelpGoBtn').href = targetUrl || ('https://web.max' + '.ru');
+    box.classList.add('is-open');
 }
 
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -218,13 +230,21 @@ function открытьМодалку(показ, показIdx) {
                 setTimeout(() => { maxBtn.textContent = origLabel; }, 4000);
             }
             const msg = ok
-                ? '📋 Текст отметки скопирован! Просто нажмите «Вставить» (Ctrl+V) в чате MAX ✓'
+                ? 'Текст отметки скопирован! Просто нажмите «Вставить» (Ctrl+V) в чате MAX ✓'
                 : 'Откройте чат MAX и напишите дату и место показа';
-            showCopyBanner(msg, 6500);
             const toast = document.getElementById('rsvpToast');
             if (toast) {
                 toast.textContent = msg;
                 setTimeout(() => { toast.textContent = ''; }, 6500);
+            }
+            if (!isMobile) {
+                e.preventDefault();
+                showMaxHelpModal(
+                    'Текст отметки скопирован!',
+                    'Мы уже скопировали сообщение с датой и местом показа. Нажмите «Открыть MAX» и вставьте его в чат (Ctrl+V).',
+                    maxBtn.href
+                );
+                return;
             }
             if (isMobile) {
                 e.preventDefault();
@@ -293,16 +313,11 @@ function открытьМодалку(показ, показIdx) {
 
         modalSharePanel.querySelector('[data-action="max"]')?.addEventListener('click', () => {
             copyTextSafe(полныйТекст);
-            const msg = '📋 Приглашение и ссылка скопированы! Вставьте их в нужный чат MAX (Ctrl+V) ✓';
-            showCopyBanner(msg, 6500);
-            const toast = document.getElementById('rsvpToast');
-            if (toast) {
-                toast.textContent = msg;
-                setTimeout(() => { toast.textContent = ''; }, 6500);
-            }
-            setTimeout(() => {
-                window.open('https://web.max' + '.ru', '_blank', 'noopener');
-            }, 650);
+            showMaxHelpModal(
+                'Приглашение на показ скопировано!',
+                'Текст приглашения и прямая ссылка на этот показ уже в буфере обмена. Откройте MAX, выберите нужный чат и нажмите Ctrl+V.',
+                'https://web.max' + '.ru'
+            );
         });
 
         modalSharePanel.querySelector('[data-action="copy"]')?.addEventListener('click', () => {
@@ -469,16 +484,11 @@ if (shareMaxBtn) {
     shareMaxBtn.addEventListener('click', (e) => {
         e.preventDefault();
         copyTextSafe(shareText + '\n' + publicUrl);
-        const msg = '📋 Приглашение и ссылка скопированы! Вставьте их в нужный чат MAX (Ctrl+V) ✓';
-        showCopyBanner(msg, 6500);
-        const toast = document.getElementById('shareToast');
-        if (toast) {
-            toast.textContent = msg;
-            setTimeout(() => { toast.textContent = ''; }, 6500);
-        }
-        setTimeout(() => {
-            window.open('https://web.max' + '.ru', '_blank', 'noopener');
-        }, 650);
+        showMaxHelpModal(
+            'Приглашение на афишу скопировано!',
+            'Текст приглашения и ссылка уже в буфере обмена. Нажмите «Открыть MAX», выберите чат и вставьте сообщение (Ctrl+V).',
+            'https://web.max' + '.ru'
+        );
     });
 }
 if (isMobile && navigator.share && nativeShareBtn) {
