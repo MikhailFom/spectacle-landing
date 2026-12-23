@@ -1,6 +1,6 @@
 const конфиг = window.НАСТРОЙКИ_САЙТА;
 if (!конфиг) {
-  console.error('НАСТРОЙКИ.js не загружен — сайт не может работать');
+  console.error('НАСТРОЙКИ.js не загружен — сайт не может работать');
   document.body.innerHTML = '<div style="padding:2rem;text-align:center;font-family:sans-serif">Не удалось загрузить настройки сайта. Обновите страницу.</div>';
   throw new Error('CONFIG_MISSING');
 }
@@ -80,7 +80,7 @@ function showMaxHelpModal(titleText, descText, targetUrl) {
             timerEl.textContent = `MAX откроется автоматически через ${secLeft} сек…`;
         } else {
             clearInterval(box._countdownTimer);
-            timerEl.textContent = 'Открываем MAX… (если вкладка не открылась, нажмите кнопку ниже)';
+            timerEl.textContent = 'Открываем MAX… (если вкладка не открылась, нажмите кнопку ниже)';
             window.open(finalUrl, '_blank', 'noopener');
         }
     }, 1000);
@@ -328,12 +328,12 @@ function открытьМодалку(показ, показIdx) {
             const ok = copyTextSafe(текстОтметки);
             const origLabel = maxBtn.textContent;
             if (ok) {
-                maxBtn.textContent = 'Скопировано! Вставьте в чат ✓';
+                maxBtn.textContent = 'Скопировано! Вставьте в чат ✓';
                 setTimeout(() => { maxBtn.textContent = origLabel; }, 4000);
             }
             const msg = ok
-                ? 'Текст отметки скопирован! Просто нажмите «Вставить» (Ctrl+V) в чате MAX ✓'
-                : 'Откройте чат MAX и напишите дату и место показа';
+                ? 'Текст отметки скопирован! Просто нажмите «Вставить» (Ctrl+V) в чате MAX ✓'
+                : 'Откройте чат MAX и напишите дату и место показа';
             const toast = document.getElementById('rsvpToast');
             if (toast) {
                 toast.textContent = msg;
@@ -343,7 +343,7 @@ function открытьМодалку(показ, показIdx) {
                 e.preventDefault();
                 showMaxHelpModal(
                     'Текст отметки скопирован!',
-                    'Мы уже скопировали сообщение с датой и местом показа. Нажмите «Открыть MAX» и вставьте его в чат (Ctrl+V).',
+                    'Мы уже скопировали сообщение с датой и местом показа. Нажмите «Открыть MAX» и вставьте его в чат (Ctrl+V).',
                     maxBtn.href
                 );
                 return;
@@ -407,17 +407,17 @@ function открытьМодалку(показ, показIdx) {
         const copyIcon = document.getElementById('shareCopyBtn')?.innerHTML || '📋';
 
         modalSharePanel.innerHTML = `
-            <a href="${tgShowUrl.toString()}" target="_blank" rel="noopener" class="share-icon-btn" title="Отправить в Telegram" aria-label="Telegram">${tgIcon}</a>
+            <a href="${tgShowUrl.toString()}" target="_blank" rel="noopener" class="share-icon-btn" title="Отправить в Telegram" aria-label="Telegram">${tgIcon}</a>
             <a href="${vkShowUrl.toString()}" target="_blank" rel="noopener" class="share-icon-btn" title="Поделиться ВКонтакте" aria-label="ВКонтакте">${vkIcon}</a>
-            <button type="button" class="share-icon-btn" data-action="max" title="Поделиться в MAX" aria-label="MAX">${maxIcon}</button>
+            <button type="button" class="share-icon-btn" data-action="max" title="Поделиться в MAX" aria-label="MAX">${maxIcon}</button>
             <button type="button" class="share-icon-btn" data-action="copy" title="Скопировать приглашение" aria-label="Скопировать">${copyIcon}</button>
         `;
 
         modalSharePanel.querySelector('[data-action="max"]')?.addEventListener('click', () => {
             copyTextSafe(полныйТекст);
             showMaxHelpModal(
-                'Приглашение на показ скопировано!',
-                'Текст приглашения и прямая ссылка на этот показ уже в буфере обмена. Откройте MAX, выберите нужный чат и нажмите Ctrl+V.',
+                'Приглашение на показ скопировано!',
+                'Текст приглашения и прямая ссылка на этот показ уже в буфере обмена. Откройте MAX, выберите нужный чат и нажмите Ctrl+V.',
                 'https://web.max' + '.ru'
             );
         });
@@ -427,8 +427,8 @@ function открытьМодалку(показ, показIdx) {
             const toast = document.getElementById('rsvpToast');
             if (toast) {
                 toast.textContent = ok
-                    ? 'Приглашение на этот показ и ссылка скопированы ✓'
-                    : 'Не удалось скопировать ссылку';
+                    ? 'Приглашение на этот показ и ссылка скопированы ✓'
+                    : 'Не удалось скопировать ссылку';
                 setTimeout(() => { toast.textContent = ''; }, 3500);
             }
         });
@@ -448,11 +448,12 @@ function открытьМодалку(показ, показIdx) {
         const toast = document.getElementById('rsvpToast');
         if (toast) {
             toast.textContent = ok
-                ? 'Приглашение на этот показ и ссылка скопированы ✓'
-                : 'Не удалось скопировать ссылку';
+                ? 'Приглашение на этот показ и ссылка скопированы ✓'
+                : 'Не удалось скопировать ссылку';
             setTimeout(() => { toast.textContent = ''; }, 3500);
         }
     });
+
     callBookList.innerHTML = '';
     const телЛюди = isMobile ? организаторы.filter((о) => о.телефон) : [];
     телЛюди.forEach((орг) => {
@@ -594,8 +595,8 @@ if (shareMaxBtn) {
         e.preventDefault();
         copyTextSafe(shareText + '\n' + publicUrl);
         showMaxHelpModal(
-            'Приглашение на афишу скопировано!',
-            'Текст приглашения и ссылка уже в буфере обмена. Нажмите «Открыть MAX», выберите чат и вставьте сообщение (Ctrl+V).',
+            'Приглашение на афишу скопировано!',
+            'Текст приглашения и ссылка уже в буфере обмена. Нажмите «Открыть MAX», выберите чат и вставьте сообщение (Ctrl+V).',
             'https://web.max' + '.ru'
         );
     });
@@ -622,7 +623,7 @@ document.getElementById('shareCopyBtn').addEventListener('click', () => {
     const ok = copyTextSafe(shareText + '\n' + publicUrl);
     const toast = document.getElementById('shareToast');
     if (toast && ok) {
-        toast.textContent = 'Приглашение и ссылка скопированы ✓';
+        toast.textContent = 'Приглашение и ссылка скопированы ✓';
         setTimeout(() => { toast.textContent = ''; }, 3000);
     }
 });
@@ -808,7 +809,7 @@ if (canvas && !isSlowNet) {
         return { el: b, bx, by };
     });
 
-    const spotMirror = document.createElement('div'); spotMirror.className = 'magic-hotspot'; spotMirror.title = 'Прикоснуться к волшебному зеркалу';
+    const spotMirror = document.createElement('div'); spotMirror.className = 'magic-hotspot'; spotMirror.title = 'Прикоснуться к волшебному зеркалу';
     const spotGarland = document.createElement('div'); spotGarland.className = 'magic-hotspot'; spotGarland.title = 'Зажечь рождественскую гирлянду';
     const mirrorPolyPts = [
         [0.4585,0.0017],[0.4531,0.0088],[0.4474,0.0148],[0.4422,0.0205],[0.4375,0.03],[0.4335,0.0367],[0.4275,0.0473],[0.421,0.0576],
