@@ -751,7 +751,8 @@ if (canvas && !isSlowNet) {
             const base = Math.max(cw / IMG_W, ch / IMG_H);
             const dw = IMG_W * base;
             const dh = IMG_H * base;
-            const ox = cw * 0.50 + ((cw - dw) * 0.50 - cw * 0.50) * sc;
+            const shiftX = (window.innerWidth >= 768 && window.innerWidth <= 1280 && window.innerWidth > window.innerHeight) ? -175 : 0;
+            const ox = cw * 0.50 + ((cw - dw) * 0.50 - cw * 0.50) * sc + shiftX;
             const oy = ch * 0.15 + ((ch - dh) * 0.18 - ch * 0.15) * sc;
             return { x: ox, y: oy, w: dw * sc, h: dh * sc };
         }

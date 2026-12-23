@@ -487,3 +487,143 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
 }
 ::selection { background: transparent; color: inherit; }
 ::-moz-selection { background: transparent; color: inherit; }
+
+/* === v0.9.9.60: компактная и более широкая панель на ПК (1 экран без обрезки телефона) === */
+@media (min-width: 1024px) {
+  .side-panel,
+  .glass-panel,
+  .left-column {
+    justify-content: flex-start !important;
+    padding-top: clamp(14px, 2vh, 22px) !important;
+    padding-bottom: clamp(12px, 1.8vh, 18px) !important;
+  }
+  .share-section,
+  .share-block {
+    margin-top: clamp(10px, 1.4vh, 16px) !important;
+    margin-bottom: clamp(8px, 1.1vh, 12px) !important;
+  }
+  .footer,
+  .contacts-footer {
+    margin-top: clamp(6px, 1vh, 12px) !important;
+    padding-top: clamp(8px, 1.1vh, 12px) !important;
+  }
+}
+@media (min-width: 1200px) {
+  .side-panel,
+  .glass-panel,
+  .left-column {
+    width: clamp(460px, 34vw, 520px) !important;
+    max-width: 520px !important;
+    padding-left: 28px !important;
+    padding-right: 28px !important;
+  }
+  .description,
+  .subtitle-desc {
+    max-width: 100% !important;
+    font-size: 0.94rem !important;
+    line-height: 1.42 !important;
+  }
+}
+
+/* === v0.9.9.63: планшет от самой верхушки + широкая поднятая панель на ПК === */
+@media (min-width: 1025px) {
+  .page,
+  .container.hero-stage {
+    padding-top: 4px !important;
+    padding-bottom: 8px !important;
+    padding-left: clamp(12px, 1.6vw, 24px) !important;
+    align-items: flex-start !important;
+    min-height: 100dvh;
+  }
+  .glass-card.main-panel {
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+    width: clamp(490px, 36vw, 550px) !important;
+    max-width: 550px !important;
+    padding: 13px 26px 12px !important;
+  }
+  .panel-header {
+    margin-bottom: 8px !important;
+    padding-bottom: 7px !important;
+  }
+  .schedule-block h2,
+  .schedule-title {
+    margin-bottom: 7px !important;
+  }
+  .schedule-list {
+    gap: 5px !important;
+  }
+  .schedule-item {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .share-bar {
+    margin-top: 8px !important;
+    gap: 4px !important;
+  }
+  .share-icon-btn {
+    width: 35px !important;
+    height: 35px !important;
+  }
+  .panel-footer {
+    margin-top: 7px !important;
+    padding-top: 6px !important;
+  }
+}
+
+/* Горизонтальный планшет (включая iPad Air 1180x820): панель строго от верхушки до низа */
+@media (min-width: 768px) and (max-width: 1280px) and (orientation: landscape) {
+  .page,
+  .container.hero-stage {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    min-height: 100dvh !important;
+    align-items: stretch !important;
+  }
+  .glass-card.main-panel {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    min-height: 100dvh !important;
+    border-radius: 0 !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    padding: 12px 22px 10px !important;
+    width: clamp(460px, 46vw, 540px) !important;
+    max-width: 540px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  .panel-header {
+    margin-bottom: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .schedule-list {
+    gap: 4px !important;
+  }
+  .schedule-item {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  .panel-footer {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+  }
+}
+
+/* === v0.9.9.77: сдвиг фона на -175px влево на альбомном планшете (синхронно с shiftX = -175 в getImgRect) === */
+@media (min-width: 768px) and (max-width: 1280px) and (orientation: landscape) {
+  .bear-bg {
+    transform-origin: center 15% !important;
+    transform: translateX(-175px) scale(1.12) !important;
+  }
+}
+
+/* keep-subtitle-newlines: выравниваем высоту короткого описания по строкам под макет боевой афиши */
+#uiSubtitle {
+  white-space: pre-line;
+}
+#uiSubtitle::after {
+  content: "\A\A\00A0";
+}
