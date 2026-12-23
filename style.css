@@ -478,3 +478,12 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
     -webkit-user-select: none;
     outline: none;
 }
+
+/* === ГЛОБАЛЬНЫЙ ЗАПРЕТ ВЫДЕЛЕНИЯ ТЕКСТА НА СТРАНИЦЕ И В МОДАЛКАХ === */
+*, *::before, *::after {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+::selection { background: transparent; color: inherit; }
+::-moz-selection { background: transparent; color: inherit; }
