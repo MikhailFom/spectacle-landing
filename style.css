@@ -473,7 +473,7 @@ body.modal-open {
 html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phone-interactive, .modal-org-phone {
     -webkit-tap-highlight-color: transparent;
 }
-.magic-hotspot, .footer-phone-interactive, .modal-org-phone, .btn, .side-item, .share-icon-btn, .badge, h1 {
+.magic-layer, .magic-hotspot, .main-panel, .main-panel h1, .main-panel h2, .subtitle, .panel-footer, .share-label, .btn-share, .footer-phone-interactive, .modal-org-phone, .btn, .side-item, .share-icon-btn, .badge {
     user-select: none;
     -webkit-user-select: none;
     outline: none;
