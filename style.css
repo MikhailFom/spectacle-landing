@@ -468,3 +468,13 @@ body.modal-open {
 .btn-rsvp-copy { white-space: nowrap; }
 .modal-phone-group { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .modal-share-title { width: 100%; text-align: center; font-size: 0.8rem; color: var(--cream-muted); margin-top: 4px; margin-bottom: -2px; }
+
+/* === УБИРАЕМ СИНЮЮ ВСПЫШКУ ПРИ ТАПЕ И ВЫДЕЛЕНИЕ ТЕКСТА === */
+html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phone-interactive, .modal-org-phone {
+    -webkit-tap-highlight-color: transparent;
+}
+.magic-hotspot, .footer-phone-interactive, .modal-org-phone, .btn, .side-item, .share-icon-btn, .badge, h1 {
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+}

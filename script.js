@@ -21,6 +21,7 @@ function copyTextSafe(text) {
     let copied = false;
     try { copied = document.execCommand('copy'); } catch {}
     document.body.removeChild(ta);
+    try { window.getSelection()?.removeAllRanges(); } catch {}
     if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {});
         copied = true;
