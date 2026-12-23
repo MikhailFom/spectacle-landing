@@ -1,4 +1,4 @@
-# Архитектурные принципы проекта (`spectacle_landing`) — v0.9.9.76 (предрелиз)
+# Архитектурные принципы проекта (`spectacle_landing`) — v0.9.9.77 (предрелиз)
 
 ## 1. Среда выполнения и совместимость с Windows
 - Боевой форк администратора: `https://github.com` (`tropinkatomsk/spectacle-landing`, живой сайт на `github.io`).

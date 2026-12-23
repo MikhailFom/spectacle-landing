@@ -669,7 +669,7 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
   .modal-dialog {
     padding: 76px 14px 12px !important;
     background-position: center 2% !important;
-    border-radius: 16px !important;
+    border-radius: 18px !important;
   }
   .modal-close {
     width: 30px !important;
@@ -679,7 +679,7 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
     font-size: 1.4rem !important;
   }
   .modal-dialog h3 {
-    font-size: 1.26rem !important;
+    font-size: 1.4rem !important;
     line-height: 1.12 !important;
     margin-bottom: 3px !important;
   }
@@ -688,7 +688,7 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
     margin-bottom: 4px !important;
   }
   .modal-desc {
-    font-size: 0.78rem !important;
+    font-size: 0.75rem !important;
     line-height: 1.28 !important;
     margin-bottom: 8px !important;
   }
@@ -696,7 +696,7 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
     gap: 6px !important;
   }
   .rsvp-label {
-    font-size: 0.78rem !important;
+    font-size: 0.75rem !important;
     margin-bottom: 0 !important;
   }
   .modal-organizers-box {
@@ -704,7 +704,7 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
     margin-bottom: 4px !important;
   }
   .modal-organizer-row {
-    font-size: 0.78rem !important;
+    font-size: 0.75rem !important;
     gap: 4px !important;
     line-height: 1.25 !important;
   }
