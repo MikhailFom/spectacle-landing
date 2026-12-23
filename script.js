@@ -7,6 +7,7 @@ if (!конфиг) {
 const заголовки = конфиг.ЗАГОЛОВКИ;
 const организаторы = конфиг.ОРГАНИЗАТОРЫ || new Array();
 const чистыйТелефон = (тел) => '+' + String(тел).replace(/\D/g, '');
+/* === CLIPBOARD SAFE COPY === */
 function copyTextSafe(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -29,6 +30,7 @@ function copyTextSafe(text) {
     return copied;
 }
 
+/* === MAX HELP MODAL === */
 function showMaxHelpModal(titleText, descText, targetUrl) {
     const finalUrl = targetUrl || ('https://web.max' + '.ru');
     let box = document.getElementById('maxHelpOverlay');
@@ -88,6 +90,7 @@ function showMaxHelpModal(titleText, descText, targetUrl) {
 
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+/* === SHOW DEEPLINK: BASE URL === */
 function getBasePublicUrl() {
     const og = document.querySelector('meta[property="og:url"]');
     return window.location.protocol.startsWith('http')
@@ -95,6 +98,7 @@ function getBasePublicUrl() {
         : (og ? og.content : window.location.href.split('#')[0].split('?')[0]);
 }
 
+/* === SHOW DEEPLINK: SLUG === */
 function getShowSlug(показ, idx) {
     const m = String(показ.дата_iso || '').match(/^(\d{4}-\d{2}-\d{2})/);
     const base = m ? m[1] : String(idx + 1);
@@ -103,12 +107,14 @@ function getShowSlug(показ, idx) {
     return sameDay.length > 1 ? `${base}-${idx + 1}` : base;
 }
 
+/* === SHOW DEEPLINK: BUILD URL === */
 function buildShowShareUrl(показ, idx) {
     const base = getBasePublicUrl();
     const slug = getShowSlug(показ, idx);
     return `${base}?show=${encodeURIComponent(slug)}`;
 }
 
+/* === SHOW DEEPLINK: BUILD SHARE TEXT === */
 function buildShowShareText(показ) {
     const адрес = String(показ.адрес || '').trim();
     const адресСтрока = адрес && !/уточня/i.test(адрес) ? ` (${адрес})` : '';
@@ -122,11 +128,13 @@ function buildShowShareText(показ) {
 
 const TOMSK_OFFSET = '+07:00';
 const длительностьПоказаМин = Number(конфиг.ДЛИТЕЛЬНОСТЬ_ПОКАЗА_МИН) || 90;
+/* === DATE PARSING === */
 function parseEventDate(iso) {
   const s = String(iso).trim();
   if (/[zZ]$/.test(s) || /[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
   return new Date(s + TOMSK_OFFSET);
 }
+/* === ICS CALENDAR EXPORT === */
 function icsLocalFromDate(d) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Tomsk', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -221,6 +229,7 @@ let текстОтметки = '';
 let lastFocusedEl = null;
 let savedScrollY = 0;
 
+/* === BODY SCROLL LOCK === */
 function lockBodyScroll() {
     if (document.body.classList.contains('modal-open')) return;
     savedScrollY = window.scrollY || window.pageYOffset || 0;
@@ -228,6 +237,7 @@ function lockBodyScroll() {
     document.body.classList.add('modal-open');
 }
 
+/* === BODY SCROLL UNLOCK === */
 function unlockBodyScroll() {
     if (!document.body.classList.contains('modal-open')) return;
     document.body.classList.remove('modal-open');
@@ -235,6 +245,7 @@ function unlockBodyScroll() {
     window.scrollTo(0, savedScrollY);
 }
 
+/* === OPEN MODAL === */
 function открытьМодалку(показ, показIdx) {
     lastFocusedEl = document.activeElement;
     lockBodyScroll();
@@ -505,6 +516,7 @@ function открытьМодалку(показ, показIdx) {
     closeModalBtn.focus({ preventScroll: true });
 }
 
+/* === CLOSE MODAL === */
 function закрытьМодалку() {
     modal.classList.remove('active');
     modal.setAttribute('aria-hidden', 'true');
@@ -711,7 +723,7 @@ if (canvas && !isSlowNet) {
     if (!document.hidden) startDust();
 }
 
-// Автооткрытие конкретного показа по ссылке ?show=YYYY-MM-DD
+/* === AUTO-OPEN BY ?show= PARAM === */
 (function autoOpenRequestedShow() {
     if (!списокПоказов.length) return;
     const req = new URLSearchParams(window.location.search).get('show');
@@ -735,6 +747,7 @@ if (canvas && !isSlowNet) {
   applyHashScroll();
 })();
 
+/* === CHRISTMAS MAGIC (RIPPLE + GARLAND) === */
 (function initChristmasMagic() {
     const layer = document.getElementById('magicSceneLayer');
     if (!layer) return;
