@@ -706,3 +706,5 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
 
 .lightbox-credit { position: absolute; right: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 8px; background: rgba(16, 9, 6, 0.78); border: 1px solid rgba(245, 193, 108, 0.32); color: var(--muted); font-size: 0.75rem; line-height: 1.3; text-align: right; pointer-events: none; z-index: 2; }
 .lightbox-credit[hidden] { display: none !important; }
+
+[hidden] { display: none !important; }
