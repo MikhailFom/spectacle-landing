@@ -1,4 +1,4 @@
-# PROJECT_CARD — spectacle_landing — v0.9.9.81
+# PROJECT_CARD — spectacle_landing — v0.9.9.82
 
 > Проектная карточка (склеивается с `web_landing_base.md` при работе с ИИ). Только специфика spectacle.
 > Общие правила лендингов — в `web_landing_base.md`.
@@ -42,5 +42,5 @@
 - ZIP без `img/` (~230 КБ), см. `web_landing_base.md §7.4`
 
 ## 8. Версия
-- Текущая: **v0.9.9.81** (предрелиз, ветка `0.9.9.x`)
+- Текущая: **v0.9.9.82** (предрелиз, ветка `0.9.9.x`)
 - При бампе обновляются 4 файла (см. `web_landing_base.md §7.2`): `index.html` (`?v=`), `README.md`, `PROJECT_CARD.md`, `CHANGELOG.md`

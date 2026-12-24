@@ -16,8 +16,8 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <link rel="image_src" href="https://mikhailfom.github.io/spectacle-landing/img/og_preview.jpg">
-  <link rel="stylesheet" href="fonts/fonts.css?v=0.9.9.81">
-  <link rel="stylesheet" href="style.css?v=0.9.9.81">
+  <link rel="stylesheet" href="fonts/fonts.css?v=0.9.9.82">
+  <link rel="stylesheet" href="style.css?v=0.9.9.82">
 </head>
 <body>
     <div class="bear-bg"></div>
@@ -97,26 +97,29 @@
                     <p class="lightbox-sub" id="lightboxSub">—</p>
                 </div>
                 <div class="lightbox-top-actions">
-                    <button type="button" class="btn-sm lightbox-info-btn" id="lightboxInfoBtn">О показе</button>
                     <button type="button" class="modal-close lightbox-close" id="closeLightboxBtn" aria-label="Закрыть галерею">&times;</button>
                 </div>
             </div>
             <div class="lightbox-stage" id="lightboxStage">
                 <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrevBtn" aria-label="Предыдущее фото">&#8249;</button>
-                <img class="lightbox-img" id="lightboxImg" alt="Фотография со спектакля">
+                <img class="lightbox-img" id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Фотография со спектакля">
                 <button type="button" class="lightbox-nav lightbox-next" id="lightboxNextBtn" aria-label="Следующее фото">&#8250;</button>
                 <div class="lightbox-credit" id="lightboxCredit" hidden></div>
             </div>
             <div class="lightbox-bottom">
                 <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
-                <button type="button" class="btn-sm lightbox-share-btn" id="lightboxShareBtn">🔗 Поделиться фото</button>
+                <div class="lightbox-bottom-actions">
+                    <button type="button" class="btn-sm lightbox-contact-btn" id="lightboxContactBtn">✉️ Связаться с организатором</button>
+                    <button type="button" class="btn-sm lightbox-share-btn" id="lightboxShareBtn">🔗 Поделиться фото</button>
+                </div>
             </div>
+            <div class="lightbox-contact-drawer" id="lightboxContactDrawer" hidden></div>
             <div class="share-toast" id="lightboxToast"></div>
         </div>
     </div>
 
-    <script src="НАСТРОЙКИ.js?v=0.9.9.81"></script>
-    <script src="фото_манифест.js?v=0.9.9.81"></script>
-    <script src="script.js?v=0.9.9.81"></script>
+    <script src="НАСТРОЙКИ.js?v=0.9.9.82"></script>
+    <script src="фото_манифест.js?v=0.9.9.82"></script>
+    <script src="script.js?v=0.9.9.82"></script>
 </body>
 </html>

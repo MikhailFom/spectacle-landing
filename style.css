@@ -708,3 +708,102 @@ html, body, button, a, .magic-hotspot, .side-item, .share-icon-btn, .footer-phon
 .lightbox-credit[hidden] { display: none !important; }
 
 [hidden] { display: none !important; }
+
+.lightbox-bottom { flex-wrap: wrap; }
+.lightbox-bottom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lightbox-contact-btn { background: rgba(245, 193, 108, 0.16); color: var(--gold-bright); border-color: var(--gold); }
+.lightbox-contact-btn:hover { background: var(--gold-bright); color: #1b120e; }
+.lightbox-contact-drawer { padding: 10px 12px; border-radius: 12px; background: rgba(24, 14, 10, 0.94); border: 1px solid rgba(245, 193, 108, 0.35); display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.lightbox-contact-meta { font-size: 0.82rem; color: var(--text); }
+.lightbox-contact-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.lightbox-contact-phone { background: none; border: none; padding: 2px 8px; font-family: var(--font-sans); font-size: 1.4rem; font-weight: 600; color: var(--gold-bright); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; cursor: pointer; transition: 0.2s; } .lightbox-contact-phone:hover { color: #fff; text-decoration: underline; }
+
+/* === ПОЛИРОВКА НИЖНЕЙ ПАНЕЛИ ЛАЙТБОКСА === */
+.lightbox-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 0;
+}
+.lightbox-counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(245, 193, 108, 0.12);
+    border: 1px solid rgba(245, 193, 108, 0.32);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.lightbox-bottom-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.lightbox-bottom-actions .btn-sm {
+    min-height: 38px;
+    justify-content: center;
+    text-align: center;
+}
+.lightbox-contact-phone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(245, 193, 108, 0.12);
+    border: 1px solid rgba(245, 193, 108, 0.35);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.lightbox-contact-phone:hover {
+    background: rgba(245, 193, 108, 0.24);
+    border-color: var(--gold-bright);
+    color: #fff;
+}
+@media (max-width: 620px) {
+    .lightbox-bottom {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .lightbox-counter {
+        align-self: center;
+    }
+    .lightbox-bottom-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+    }
+    .lightbox-bottom-actions .btn-sm {
+        width: 100%;
+        height: 100%;
+        padding: 8px 10px;
+        font-size: 0.75rem;
+        line-height: 1.25;
+    }
+    .lightbox-credit {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        max-width: none;
+        text-align: center;
+    }
+}

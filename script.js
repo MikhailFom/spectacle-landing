@@ -292,6 +292,10 @@ function открытьМодалку(показ, показIdx) {
     if (icsBookBtn) {
         icsBookBtn.hidden = показПрошёл;
     }
+    const mapBtnEl = document.getElementById('mapBookBtn');
+    if (mapBtnEl) {
+        mapBtnEl.hidden = показПрошёл;
+    }
     текстОтметки = показПрошёл
         ? `Здравствуйте! Пишу по поводу прошедшего спектакля ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`
         : `Здравствуйте! Планируем прийти на спектакль ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`;
@@ -782,7 +786,8 @@ const lightboxCounter = document.getElementById('lightboxCounter');
 const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
 const lightboxNextBtn = document.getElementById('lightboxNextBtn');
 const closeLightboxBtn = document.getElementById('closeLightboxBtn');
-const lightboxInfoBtn = document.getElementById('lightboxInfoBtn');
+const lightboxContactBtn = document.getElementById('lightboxContactBtn');
+const lightboxContactDrawer = document.getElementById('lightboxContactDrawer');
 const lightboxShareBtn = document.getElementById('lightboxShareBtn');
 const lightboxStage = document.getElementById('lightboxStage');
 const lightboxCredit = document.getElementById('lightboxCredit');
@@ -841,6 +846,7 @@ function открытьГалерею(показ, показIdx) {
     galleryState = { показ, показIdx: idx, slug: data.slug, files: data.files, current: 0 };
     if (lightboxTitle) lightboxTitle.textContent = показ.место_полно;
     if (lightboxSub) lightboxSub.textContent = `${показ.дата_полно} • Фотоотчёт`;
+    if (lightboxContactDrawer) { lightboxContactDrawer.hidden = true; lightboxContactDrawer.innerHTML = ''; }
     renderGallerySlide();
     lightbox.classList.add('active');
     lightbox.setAttribute('aria-hidden', 'false');
@@ -862,11 +868,82 @@ if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', закрыть�
 if (lightbox) lightbox.addEventListener('click', (e) => { if (e.target === lightbox) закрытьГалерею(); });
 if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => { galleryState.current -= 1; renderGallerySlide(); });
 if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => { galleryState.current += 1; renderGallerySlide(); });
-if (lightboxInfoBtn) lightboxInfoBtn.addEventListener('click', () => {
-    const p = galleryState.показ, i = galleryState.показIdx;
-    закрытьГалерею();
-    if (p) открытьМодалку(p, i);
-});
+function renderLightboxContacts() {
+    if (!lightboxContactDrawer || !galleryState.показ) return;
+    const орг = организаторы[0] || {};
+    const msg = `Здравствуйте! Пишу по поводу прошедшего спектакля ${заголовки.название} — ${galleryState.показ.дата_полно} (${galleryState.показ.место_полно}).`;
+    lightboxContactDrawer.innerHTML = '';
+
+    if (орг.имя) {
+        const nameEl = document.createElement('div');
+        nameEl.className = 'lightbox-contact-meta';
+        nameEl.textContent = орг.имя;
+        lightboxContactDrawer.appendChild(nameEl);
+    }
+    if (орг.телефон) {
+        const phoneBtn = document.createElement('button');
+        phoneBtn.type = 'button';
+        phoneBtn.className = 'lightbox-contact-phone';
+        phoneBtn.title = 'Нажмите, чтобы скопировать номер';
+        phoneBtn.textContent = орг.телефон;
+        phoneBtn.addEventListener('click', () => {
+            const ok = copyTextSafe(орг.телефон);
+            if (ok) {
+                phoneBtn.textContent = `${орг.телефон} ✓ скопировано`;
+                setTimeout(() => { phoneBtn.textContent = орг.телефон; }, 2400);
+            }
+        });
+        lightboxContactDrawer.appendChild(phoneBtn);
+    }
+
+    const links = document.createElement('div');
+    links.className = 'lightbox-contact-links';
+    const tgUser = String(орг.telegram || орг.тг || '').replace(/^@/, '').trim();
+    const cleanPhone = орг.телефон ? чистыйТелефон(орг.телефон) : '';
+    const tgHref = tgUser
+        ? `https://t.me{encodeURIComponent(tgUser)}?text=${encodeURIComponent(msg)}`
+        : (cleanPhone ? `https://t.me{cleanPhone.replace(/^\+/, '')}?text=${encodeURIComponent(msg)}` : '');
+    if (tgHref) {
+        const a = document.createElement('a');
+        a.className = 'btn-sm';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.href = tgHref;
+        a.textContent = 'Telegram';
+        links.appendChild(a);
+    }
+    const aMax = document.createElement('a');
+    aMax.className = 'btn-sm';
+    aMax.href = 'https://max.ru';
+    aMax.target = '_blank';
+    aMax.rel = 'noopener';
+    aMax.textContent = 'MAX';
+    aMax.addEventListener('click', (e) => {
+        e.preventDefault();
+        copyTextSafe(msg);
+        showMaxHelpModal('Текст обращения скопирован!', 'Сообщение уже в буфере обмена. Нажмите «Открыть MAX», выберите чат и вставьте текст (Ctrl+V).', 'https://max.ru');
+    });
+    links.appendChild(aMax);
+    if (isMobile && cleanPhone) {
+        const aTel = document.createElement('a');
+        aTel.className = 'btn-sm';
+        aTel.href = 'tel:' + cleanPhone;
+        aTel.textContent = '📞 Позвонить';
+        links.appendChild(aTel);
+    }
+    lightboxContactDrawer.appendChild(links);
+}
+
+if (lightboxContactBtn && lightboxContactDrawer) {
+    lightboxContactBtn.addEventListener('click', () => {
+        if (lightboxContactDrawer.hidden) {
+            renderLightboxContacts();
+            lightboxContactDrawer.hidden = false;
+        } else {
+            lightboxContactDrawer.hidden = true;
+        }
+    });
+}
 if (lightboxShareBtn) {
     lightboxShareBtn.addEventListener('click', async () => {
         if (!galleryState.показ) return;
