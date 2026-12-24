@@ -126,6 +126,22 @@ function buildShowShareText(показ) {
     ].join('\n');
 }
 
+/* === PHOTO GALLERY DATA === */
+function getShowPhotos(показ, idx) {
+    const map = (window.ФОТО_ГАЛЕРЕЯ && typeof window.ФОТО_ГАЛЕРЕЯ === 'object') ? window.ФОТО_ГАЛЕРЕЯ : {};
+    const slug = getShowSlug(показ, idx);
+    const dateKey = String(показ.дата_iso || '').slice(0, 10);
+    const key = Array.isArray(map[slug]) && map[slug].length
+        ? slug
+        : (Array.isArray(map[dateKey]) && map[dateKey].length ? dateKey : '');
+    if (!key) return null;
+    return { slug: key, files: map[key] };
+}
+
+function shouldUseCompactPhotos() {
+    return isMobile || isSlowNet || window.innerWidth <= 768;
+}
+
 const TOMSK_OFFSET = '+07:00';
 const длительностьПоказаМин = Number(конфиг.ДЛИТЕЛЬНОСТЬ_ПОКАЗА_МИН) || 90;
 /* === DATE PARSING === */
@@ -209,11 +225,23 @@ if (списокПоказов.length === 0) {
     const ближайший = !прошёл && !ближайшийНайден;
     if (ближайший) ближайшийНайден = true;
 
+    const фотоНабор = прошёл ? getShowPhotos(показ, idx) : null;
+    const естьФото = Boolean(фотоНабор && фотоНабор.files.length > 0);
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'side-item' + (прошёл ? ' is-past' : '') + (ближайший ? ' is-nearest' : '');
-    btn.innerHTML = `<span>${показ.дата_кратко}${прошёл ? ' • прошёл' : ''}</span><div class="side-right"><strong>${показ.место_кратко}</strong><span class="side-hint">${ближайший ? 'Скоро →' : 'Адрес →'}</span></div>`;
-    btn.addEventListener('click', () => открытьМодалку(показ, idx));
+    btn.className = 'side-item'
+        + (прошёл ? ' is-past' : '')
+        + (ближайший ? ' is-nearest' : '')
+        + (естьФото ? ' has-photos' : '');
+    const hintHtml = естьФото
+        ? `<span class="side-hint side-hint-photo">📷 Фото (${фотоНабор.files.length})</span>`
+        : `<span class="side-hint">${ближайший ? 'Скоро →' : 'Адрес →'}</span>`;
+    btn.innerHTML = `<span>${показ.дата_кратко}${прошёл ? ' • прошёл' : ''}</span><div class="side-right"><strong>${показ.место_кратко}</strong>${hintHtml}</div>`;
+    btn.addEventListener('click', () => {
+        if (естьФото) открытьГалерею(показ, idx);
+        else открытьМодалку(показ, idx);
+    });
     scheduleList.appendChild(btn);
     });
 }
@@ -507,6 +535,18 @@ function открытьМодалку(показ, показIdx) {
             mapHint.hidden = true;
         }
     }
+    const oldPhotoBtn = callBookList.parentElement?.querySelector('.modal-gallery-btn');
+    if (oldPhotoBtn) oldPhotoBtn.remove();
+    const modalPhotos = getShowPhotos(показ, idx);
+    if (modalPhotos && modalPhotos.files.length > 0 && callBookList.parentElement) {
+        const gBtn = document.createElement('button');
+        gBtn.type = 'button';
+        gBtn.className = 'btn btn-full modal-gallery-btn';
+        gBtn.textContent = `📷 Смотреть фото (${modalPhotos.files.length})`;
+        gBtn.addEventListener('click', () => { закрытьМодалку(); открытьГалерею(показ, idx); });
+        callBookList.parentElement.insertBefore(gBtn, callBookList);
+    }
+
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
     modal.setAttribute('role', 'dialog');
@@ -722,6 +762,152 @@ if (canvas && !isSlowNet) {
     });
     if (!document.hidden) startDust();
 }
+
+/* === PHOTO GALLERY LIGHTBOX === */
+const lightbox = document.getElementById('photoLightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxTitle = document.getElementById('lightboxTitle');
+const lightboxSub = document.getElementById('lightboxSub');
+const lightboxCounter = document.getElementById('lightboxCounter');
+const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+const lightboxNextBtn = document.getElementById('lightboxNextBtn');
+const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+const lightboxInfoBtn = document.getElementById('lightboxInfoBtn');
+const lightboxShareBtn = document.getElementById('lightboxShareBtn');
+const lightboxStage = document.getElementById('lightboxStage');
+const lightboxCredit = document.getElementById('lightboxCredit');
+
+let galleryState = { показ: null, показIdx: 0, slug: '', files: [], current: 0 };
+
+function buildPhotoSrc(slug, fileName, compact) {
+    const folder = compact ? 'sm' : 'lg';
+    return `img/gallery/${encodeURIComponent(slug)}/${folder}/${encodeURIComponent(fileName)}`;
+}
+
+function renderGallerySlide() {
+    if (!galleryState.files.length || !lightboxImg) return;
+    const total = galleryState.files.length;
+    const idx = ((galleryState.current % total) + total) % total;
+    galleryState.current = idx;
+    const fileName = galleryState.files[idx];
+    const compact = shouldUseCompactPhotos();
+
+    lightboxImg.classList.add('is-loading');
+    lightboxImg.dataset.fallbackTried = '';
+    lightboxImg.onerror = () => {
+        if (!lightboxImg.dataset.fallbackTried) {
+            lightboxImg.dataset.fallbackTried = '1';
+            lightboxImg.src = buildPhotoSrc(galleryState.slug, fileName, !compact);
+        } else {
+            lightboxImg.classList.remove('is-loading');
+        }
+    };
+    lightboxImg.onload = () => { lightboxImg.classList.remove('is-loading'); };
+    lightboxImg.src = buildPhotoSrc(galleryState.slug, fileName, compact);
+    lightboxImg.alt = `${galleryState.показ?.место_полно || 'Спектакль'} — фото ${idx + 1} из ${total}`;
+    if (lightboxCounter) lightboxCounter.textContent = `${idx + 1} / ${total}`;
+    if (lightboxCredit) { const cm = window.ФОТО_ЛИЦЕНЗИИ || {}; const ct = (cm[galleryState.slug] && cm[galleryState.slug][fileName]) || ''; lightboxCredit.textContent = ct; lightboxCredit.hidden = !ct; }
+
+    const single = total <= 1;
+    if (lightboxPrevBtn) lightboxPrevBtn.hidden = single;
+    if (lightboxNextBtn) lightboxNextBtn.hidden = single;
+
+    if (total > 1) {
+        const nextFile = galleryState.files[(idx + 1) % total];
+        const preload = new Image();
+        preload.src = buildPhotoSrc(galleryState.slug, nextFile, compact);
+    }
+}
+
+function открытьГалерею(показ, показIdx) {
+    const idx = typeof показIdx === 'number' ? показIdx : списокПоказов.indexOf(показ);
+    const data = getShowPhotos(показ, idx);
+    if (!data || !data.files.length || !lightbox) {
+        открытьМодалку(показ, idx);
+        return;
+    }
+    lastFocusedEl = document.activeElement;
+    lockBodyScroll();
+    galleryState = { показ, показIdx: idx, slug: data.slug, files: data.files, current: 0 };
+    if (lightboxTitle) lightboxTitle.textContent = показ.место_полно;
+    if (lightboxSub) lightboxSub.textContent = `${показ.дата_полно} • Фотоотчёт`;
+    renderGallerySlide();
+    lightbox.classList.add('active');
+    lightbox.setAttribute('aria-hidden', 'false');
+    if (closeLightboxBtn) closeLightboxBtn.focus({ preventScroll: true });
+}
+
+function закрытьГалерею() {
+    if (!lightbox || !lightbox.classList.contains('active')) return;
+    lightbox.classList.remove('active');
+    lightbox.setAttribute('aria-hidden', 'true');
+    unlockBodyScroll();
+    if (window.history && window.history.replaceState && window.location.search.includes('photos=')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+}
+
+if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', закрытьГалерею);
+if (lightbox) lightbox.addEventListener('click', (e) => { if (e.target === lightbox) закрытьГалерею(); });
+if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => { galleryState.current -= 1; renderGallerySlide(); });
+if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => { galleryState.current += 1; renderGallerySlide(); });
+if (lightboxInfoBtn) lightboxInfoBtn.addEventListener('click', () => {
+    const p = galleryState.показ, i = galleryState.показIdx;
+    закрытьГалерею();
+    if (p) открытьМодалку(p, i);
+});
+if (lightboxShareBtn) {
+    lightboxShareBtn.addEventListener('click', async () => {
+        if (!galleryState.показ) return;
+        const url = `${getBasePublicUrl()}?photos=${encodeURIComponent(galleryState.slug)}`;
+        const full = `Фотографии со спектакля ${заголовки.название} — ${galleryState.показ.место_полно} (${galleryState.показ.дата_полно})
+${url}`;
+        if (isMobile && navigator.share) {
+            try { await navigator.share({ text: full }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+        }
+        const ok = copyTextSafe(full);
+        const toast = document.getElementById('lightboxToast');
+        if (toast) {
+            toast.textContent = ok ? 'Ссылка на фотоотчёт скопирована ✓' : 'Не удалось скопировать ссылку';
+            setTimeout(() => { toast.textContent = ''; }, 3200);
+        }
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (!lightbox || !lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') закрытьГалерею();
+    else if (e.key === 'ArrowLeft') { galleryState.current -= 1; renderGallerySlide(); }
+    else if (e.key === 'ArrowRight') { galleryState.current += 1; renderGallerySlide(); }
+});
+
+if (lightboxStage) {
+    let sx = 0, sy = 0;
+    lightboxStage.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    lightboxStage.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+            galleryState.current += dx < 0 ? 1 : -1;
+            renderGallerySlide();
+        }
+    }, { passive: true });
+}
+
+(function autoOpenRequestedPhotos() {
+    if (!списокПоказов.length) return;
+    const req = new URLSearchParams(window.location.search).get('photos');
+    if (!req) return;
+    const targetIdx = списокПоказов.findIndex((p, i) => {
+        const data = getShowPhotos(p, i);
+        return getShowSlug(p, i) === req || (data && data.slug === req);
+    });
+    if (targetIdx !== -1) открытьГалерею(списокПоказов[targetIdx], targetIdx);
+})();
 
 /* === AUTO-OPEN BY ?show= PARAM === */
 (function autoOpenRequestedShow() {

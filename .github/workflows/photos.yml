@@ -1,0 +1,41 @@
+name: Автосжатие фото для галереи
+
+on:
+  push:
+    paths:
+      - 'фото/**'
+      - 'scripts/build_gallery.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получение репозитория
+        uses: actions/checkout@v4
+
+      - name: Установка Python и Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Установка Pillow
+        run: python -m pip install --upgrade pip pillow
+
+      - name: Сжатие фото по EXIF-дате и обновление манифеста
+        run: python3 scripts/build_gallery.py
+
+      - name: Сохранение готовой галереи в репозиторий
+        run: |
+          git config user.name "Gallery Bot"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add фото img/gallery фото_манифест.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(gallery): автообработка фото для галереи"
+            git push
+          else
+            echo "Новых фото для обработки нет"
+          fi
