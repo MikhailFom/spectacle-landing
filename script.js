@@ -531,7 +531,7 @@ function открытьМодалку(показ, показIdx) {
         mapBookBtn.setAttribute('aria-disabled', 'true');
         if (mapHint) {
             mapHint.textContent = 'Кнопка станет активной после указания точного адреса';
-            mapHint.hidden = false;
+            mapHint.hidden = показПрошёл;
         }
     } else {
         const yUrl = new URL('https://yandex' + '.ru');
