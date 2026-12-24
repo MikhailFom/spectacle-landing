@@ -284,7 +284,17 @@ function открытьМодалку(показ, показIdx) {
         .replace(/Моряковский Затон/g, 'Моряковский\u00A0Затон');
     document.getElementById('modalDateText').textContent = показ.дата_полно + ' • Вход свободный (0+)';
     document.getElementById('modalAddrText').textContent = 'Адрес: ' + показ.адрес;
-    текстОтметки = `Здравствуйте! Планируем прийти на спектакль ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`;
+    const показПрошёл = parseEventDate(показ.дата_iso).getTime() < Date.now();
+    const rsvpLabelEl = document.querySelector('.rsvp-label');
+    if (rsvpLabelEl) {
+        rsvpLabelEl.textContent = показПрошёл ? 'Связаться с организаторами:' : 'Отметиться, что придёте:';
+    }
+    if (icsBookBtn) {
+        icsBookBtn.hidden = показПрошёл;
+    }
+    текстОтметки = показПрошёл
+        ? `Здравствуйте! Пишу по поводу прошедшего спектакля ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`
+        : `Здравствуйте! Планируем прийти на спектакль ${заголовки.название} — ${показ.дата_полно} (${показ.место_полно}).`;
 
     const oldOrgBlock = rsvpGrid.parentElement?.querySelector('.modal-organizers-box');
     if (oldOrgBlock) oldOrgBlock.remove();
